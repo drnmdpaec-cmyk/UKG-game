@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Pip's Magic Classroom ✏️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --wall:#fce9c8;          /* warm classroom wall */
+    --wall-2:#f6dca8;
+    --board:#fdfffb;         /* whiteboard */
+    --frame:#c8843f;         /* wooden frame */
+    --frame-d:#a4682c;
+    --ink:#2b2440;
+    --red:#ff5a5a; --orange:#ff9f43; --yellow:#ffd23f; --green:#3ec46d;
+    --blue:#3aa0ff; --purple:#a06bff; --pink:#ff7bc6; --brown:#9c6b43; --black:#2b2440;
+    --accent:#ff7bbf;
+    --card:#fffdf6;
+    --shadow:0 10px 0 rgba(0,0,0,.08), 0 18px 36px rgba(60,40,10,.18);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    font-family:'Fredoka',system-ui,sans-serif;
+    color:var(--ink);
+    overflow:hidden;
+    background:
+      radial-gradient(120% 90% at 50% -10%, #fff6df 0%, var(--wall) 45%, var(--wall-2) 100%);
+  }
+  /* floor */
+  body::after{
+    content:"";position:fixed;left:0;right:0;bottom:0;height:14vh;z-index:0;
+    background:repeating-linear-gradient(90deg,#e7b483 0 60px,#deaa78 60px 120px);
+    border-top:6px solid #b97e4d;
+    box-shadow:inset 0 8px 18px rgba(0,0,0,.12);
+  }
+  /* floating classroom decorations */
+  .deco{position:fixed;z-index:0;pointer-events:none;user-select:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.1))}
+  .sun{top:14px;right:26px;font-size:54px;animation:spin 22s linear infinite}
+  .plant{bottom:13vh;left:14px;font-size:54px}
+  .poster{top:70px;left:18px;font-size:13px;background:#fff;border:5px solid var(--green);
+    border-radius:14px;padding:8px 10px;transform:rotate(-7deg);box-shadow:var(--shadow);
+    font-family:'Patrick Hand',cursive;color:#3a6}
+  .clock{top:16px;left:50%;transform:translateX(-50%);font-size:40px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  /* bunting */
+  .bunting{position:fixed;top:0;left:0;right:0;height:34px;z-index:1;display:flex;justify-content:center;gap:2px;pointer-events:none}
+  .flag{width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:24px solid var(--red)}
+  .flag:nth-child(3n+1){border-top-color:var(--blue)}
+  .flag:nth-child(3n+2){border-top-color:var(--green)}
+  .flag:nth-child(3n){border-top-color:var(--purple)}
+
+  .app{position:relative;z-index:2;height:100vh;display:flex;flex-direction:column;padding:38px 18px 8px;gap:8px}
+  header{display:flex;align-items:center;justify-content:center;gap:12px;flex:0 0 auto}
+  header h1{margin:0;font-size:clamp(20px,3vw,34px);font-weight:700;letter-spacing:.5px;
+    color:#fff;text-shadow:0 2px 0 var(--accent),0 4px 0 #d65aa0,0 6px 10px rgba(0,0,0,.25)}
+  header .tag{font-family:'Patrick Hand',cursive;background:#fff;border:3px solid var(--yellow);
+    border-radius:20px;padding:3px 12px;font-size:14px;color:#c9892a;box-shadow:var(--shadow)}
+
+  .stage{flex:1 1 auto;display:grid;grid-template-columns:1fr 300px;gap:14px;min-height:0}
+
+  /* ---- Board ---- */
+  .board-col{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+  .board-wrap{position:relative;flex:1 1 auto;min-height:0;
+    background:linear-gradient(160deg,var(--frame) 0%,var(--frame-d) 100%);
+    border-radius:22px;padding:16px 16px 26px;box-shadow:var(--shadow);
+    border:3px solid #7d4f22}
+  .board-wrap::before{content:"";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
+    width:62%;height:12px;border-radius:8px;background:linear-gradient(#e7c9a0,#caa06f);
+    box-shadow:inset 0 2px 3px rgba(0,0,0,.25)} /* marker tray */
+  #board{width:100%;height:100%;display:block;background:var(--board);border-radius:10px;
+    box-shadow:inset 0 0 0 2px #e9efe6, inset 0 6px 18px rgba(80,120,80,.08);cursor:crosshair}
+  .board-canvas-box{position:relative;width:100%;height:100%}
+  /* the magic pen that traces */
+  .pen{position:absolute;left:0;top:0;font-size:46px;pointer-events:none;opacity:0;
+    transform:translate(-12%,-86%) rotate(-32deg);transition:opacity .2s;
+    filter:drop-shadow(0 4px 3px rgba(0,0,0,.25));z-index:5}
+  .pen.show{opacity:1}
+  .hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;
+    color:#bcae9a;font-family:'Patrick Hand',cursive;font-size:clamp(16px,2.2vw,26px);
+    pointer-events:none;line-height:1.5;z-index:1}
+
+  /* color crayons */
+  .crayons{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;flex:0 0 auto;
+    background:var(--card);border-radius:18px;padding:8px 10px;box-shadow:var(--shadow)}
+  .crayon{width:34px;height:34px;border-radius:50%;border:3px solid #fff;cursor:pointer;
+    box-shadow:0 3px 0 rgba(0,0,0,.18);transition:transform .12s;position:relative}
+  .crayon:hover{transform:translateY(-3px) scale(1.06)}
+  .crayon.sel{transform:translateY(-4px) scale(1.16);box-shadow:0 0 0 3px var(--ink),0 4px 0 rgba(0,0,0,.2)}
+
+  /* tabs + button grid */
+  .tray{flex:0 0 auto;background:var(--card);border-radius:18px;padding:8px;box-shadow:var(--shadow)}
+  .tabs{display:flex;gap:6px;margin-bottom:8px;justify-content:center}
+  .tab{font-family:'Fredoka';font-weight:600;font-size:15px;border:none;cursor:pointer;
+    padding:6px 16px;border-radius:14px;background:#f0e7d2;color:#9a8a66}
+  .tab.on{background:var(--accent);color:#fff;box-shadow:0 3px 0 #d65aa0}
+  .grid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:108px;overflow:auto}
+  .grid::-webkit-scrollbar{height:8px;width:8px}
+  .grid::-webkit-scrollbar-thumb{background:#e2d5b8;border-radius:8px}
+  .gbtn{min-width:42px;height:42px;padding:0 8px;border:none;border-radius:12px;cursor:pointer;
+    background:#fff;box-shadow:0 3px 0 #e3d8bd;font-family:'Fredoka';font-weight:600;font-size:20px;
+    color:var(--ink);transition:transform .1s}
+  .gbtn:hover{transform:translateY(-2px)}
+  .gbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #e3d8bd}
+  .gbtn.shape{font-size:15px;min-width:78px}
+  .gpanel{display:none}.gpanel.on{display:block}
+
+  /* ---- Buddy sidebar ---- */
+  .buddy-col{display:flex;flex-direction:column;gap:10px;min-height:0}
+  .card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:10px}
+  .pip-card{position:relative;text-align:center;padding-top:6px}
+  .bubble{position:relative;background:#fff;border:3px solid var(--blue);border-radius:16px;
+    padding:8px 10px;font-family:'Patrick Hand',cursive;font-size:16px;color:#2a5f8f;min-height:42px;
+    display:flex;align-items:center;justify-content:center;line-height:1.2}
+  .bubble::after{content:"";position:absolute;bottom:-13px;left:40px;border:7px solid transparent;
+    border-top-color:var(--blue)}
+  .pip-stage{height:150px;display:flex;align-items:flex-end;justify-content:center}
+  #pip{width:160px;height:150px;animation:bob 3s ease-in-out infinite;transform-origin:50% 100%}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(-1.5deg)}}
+  #pip.drawing{animation:wig .5s ease-in-out infinite}
+  @keyframes wig{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+  #pip.happy{animation:jump .5s ease}
+  @keyframes jump{0%,100%{transform:translateY(0)}30%{transform:translateY(-26px) scale(1.06)}}
+  .eyelid{transform-origin:center;animation:blink 4.2s infinite}
+  @keyframes blink{0%,94%,100%{transform:scaleY(0)}96%,98%{transform:scaleY(1)}}
+
+  /* camera */
+  .cam-card{position:relative}
+  .cam-box{position:relative;width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;
+    background:#2a2440;display:flex;align-items:center;justify-content:center}
+  #cam,#camfx{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)}
+  #cam{object-fit:cover}
+  .cam-off{color:#cdbfe6;font-family:'Patrick Hand',cursive;font-size:15px;text-align:center;padding:10px;z-index:2}
+  .count-badge{position:absolute;top:6px;left:6px;background:var(--green);color:#fff;font-weight:700;
+    border-radius:12px;padding:2px 10px;font-size:15px;z-index:3;display:none}
+  .count-badge.on{display:block}
+
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .ctrl{border:none;cursor:pointer;border-radius:14px;padding:9px 6px;font-family:'Fredoka';
+    font-weight:600;font-size:13px;background:#fff;box-shadow:0 3px 0 #e3d8bd;color:var(--ink);
+    display:flex;align-items:center;justify-content:center;gap:5px}
+  .ctrl:active{transform:translateY(2px);box-shadow:0 1px 0 #e3d8bd}
+  .ctrl.on{background:var(--green);color:#fff;box-shadow:0 3px 0 #2a9c53}
+  .ctrl.wide{grid-column:1/-1}
+  .ctrl.clear{background:var(--red);color:#fff;box-shadow:0 3px 0 #d63b3b}
+  .speed{display:flex;align-items:center;gap:8px;font-size:13px;color:#8a7c5e;padding:2px 4px}
+  .speed input{flex:1}
+
+  /* confetti */
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+  .conf{position:absolute;top:-20px;font-size:22px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.9}}
+
+  @media (max-width:880px){
+    .stage{grid-template-columns:1fr;overflow:auto}
+    .buddy-col{flex-direction:row;flex-wrap:wrap}
+    .buddy-col>*{flex:1 1 220px}
+  }
+
+  /* ============================================================
+     UPGRADE: teacher voices · talk prompts · stories · faces
+     ============================================================ */
+  /* header mode buttons + gear */
+  .modes{display:flex;gap:8px;align-items:center;margin-left:6px}
+  .mode-btn{font-family:'Fredoka';font-weight:600;font-size:14px;border:none;cursor:pointer;
+    padding:7px 13px;border-radius:16px;background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+  .mode-btn:active{transform:translateY(2px)}
+  .mode-btn.on{background:var(--green);color:#fff}
+  .mode-btn.talk.on{background:var(--accent);color:#fff}
+  .gear{font-size:20px;background:#fff;border:none;cursor:pointer;border-radius:50%;
+    width:42px;height:42px;box-shadow:var(--shadow)}
+  .gear:active{transform:translateY(2px)}
+
+  /* generic overlay */
+  .overlay{position:fixed;inset:0;z-index:60;background:rgba(40,28,30,.55);
+    display:none;align-items:center;justify-content:center;padding:18px}
+  .overlay.show{display:flex}
+  .sheet{background:var(--card);border-radius:24px;box-shadow:var(--shadow);
+    width:min(560px,96vw);max-height:92vh;overflow:auto;padding:18px 20px}
+  .sheet h2{margin:.1em 0 .5em;font-size:22px;color:#b5577f;font-family:'Fredoka'}
+  .sheet h3{margin:.9em 0 .35em;font-size:15px;color:#8a7c5e;font-family:'Fredoka';
+    text-transform:uppercase;letter-spacing:.5px}
+  .row{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+  .row label{font-family:'Fredoka';font-weight:500;font-size:14px;min-width:96px}
+  .row input[type=range]{flex:1}
+  .row select{flex:1;font-family:'Fredoka';font-size:14px;padding:7px 8px;border-radius:10px;
+    border:2px solid #e3d8bd;background:#fff;color:var(--ink)}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{font-family:'Fredoka';font-weight:600;font-size:13px;border:none;cursor:pointer;
+    padding:7px 12px;border-radius:12px;background:#f0e7d2;color:#9a8a66}
+  .seg button.on{background:var(--blue);color:#fff}
+  .switch{display:flex;align-items:center;gap:8px;cursor:pointer;font-family:'Fredoka';font-size:14px}
+  .switch input{width:42px;height:24px;appearance:none;background:#d9cdb0;border-radius:13px;
+    position:relative;cursor:pointer;transition:.2s;flex:0 0 auto}
+  .switch input:checked{background:var(--green)}
+  .switch input::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;
+    border-radius:50%;background:#fff;transition:.2s}
+  .switch input:checked::after{left:20px}
+  .bigbtn{font-family:'Fredoka';font-weight:600;font-size:16px;border:none;cursor:pointer;
+    padding:11px 18px;border-radius:16px;background:var(--accent);color:#fff;box-shadow:0 4px 0 #d65aa0}
+  .bigbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #d65aa0}
+  .bigbtn.ghost{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+  .bigbtn.green{background:var(--green);box-shadow:0 4px 0 #2a9c53}
+
+  /* family faces management */
+  .faces-list{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+  .face-chip{position:relative;width:78px;text-align:center;font-family:'Fredoka';font-size:12px}
+  .face-chip img{width:70px;height:70px;border-radius:50%;object-fit:cover;border:3px solid var(--yellow);
+    box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  .face-chip .del{position:absolute;top:-4px;right:4px;background:var(--red);color:#fff;border:none;
+    border-radius:50%;width:22px;height:22px;cursor:pointer;font-weight:700;line-height:1}
+  .face-chip .nm{display:block;margin-top:2px;color:var(--ink);font-weight:600}
+
+  /* ---- Talk prompt overlay (gentle, no-fail) ---- */
+  .talk-sheet{width:min(620px,96vw);text-align:center}
+  .firstthen{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;
+    font-family:'Patrick Hand',cursive;color:#8a7c5e;font-size:16px}
+  .firstthen .ft{background:#fff;border:2px dashed #d9cdb0;border-radius:14px;padding:5px 12px}
+  .firstthen .arrow{font-size:22px}
+  .prompt-q{font-family:'Fredoka';font-weight:600;font-size:24px;color:#2a5f8f;margin:6px 0 12px;min-height:30px}
+  .prompt-visual{display:flex;align-items:center;justify-content:center;min-height:148px;margin:6px 0 14px}
+  .pv-glyph{font-family:'Fredoka';font-weight:700;font-size:120px;line-height:1}
+  .pv-dots{display:flex;flex-wrap:wrap;gap:8px;max-width:320px;justify-content:center}
+  .pv-dot{width:34px;height:34px;border-radius:50%;background:var(--blue);box-shadow:0 3px 0 rgba(0,0,0,.15)}
+  .pv-swatch{width:130px;height:130px;border-radius:26px;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+  .pv-face img{width:140px;height:140px;border-radius:50%;object-fit:cover;border:5px solid var(--yellow)}
+  .pv-shape{font-size:130px;line-height:1}
+  .choices{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:4px 0 12px}
+  .choice{font-family:'Fredoka';font-weight:700;font-size:26px;min-width:96px;min-height:96px;
+    border:none;cursor:pointer;border-radius:20px;background:#fff;box-shadow:0 5px 0 #e3d8bd;
+    color:var(--ink);display:flex;align-items:center;justify-content:center;padding:8px}
+  .choice:active{transform:translateY(2px)}
+  .choice img{width:74px;height:74px;border-radius:50%;object-fit:cover}
+  .choice.correct{background:var(--green);color:#fff;box-shadow:0 5px 0 #2a9c53;animation:pop .4s}
+  .choice.dim{opacity:.45}
+  @keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+  .listening{display:none;align-items:center;justify-content:center;gap:8px;color:#b5577f;
+    font-family:'Patrick Hand',cursive;font-size:17px;margin-bottom:8px}
+  .listening.on{display:flex}
+  .mic-wave{display:inline-flex;gap:3px;align-items:flex-end;height:20px}
+  .mic-wave i{width:4px;background:var(--accent);border-radius:2px;animation:wave 1s ease-in-out infinite}
+  .mic-wave i:nth-child(2){animation-delay:.15s}.mic-wave i:nth-child(3){animation-delay:.3s}
+  .mic-wave i:nth-child(4){animation-delay:.45s}
+  @keyframes wave{0%,100%{height:5px}50%{height:20px}}
+  .talk-actions{display:flex;gap:10px;justify-content:center;margin-top:4px}
+  .reward-tray{display:flex;gap:4px;justify-content:center;min-height:30px;margin-top:8px;flex-wrap:wrap}
+  .reward-tray .star{font-size:24px;animation:pop .4s}
+
+  /* ---- Story overlay ---- */
+  .story-sheet{width:min(720px,96vw);padding:0;overflow:hidden}
+  .story-pick{padding:18px 20px}
+  .story-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+  .story-card{cursor:pointer;border:none;border-radius:18px;padding:16px;text-align:left;
+    font-family:'Fredoka';color:#fff;box-shadow:var(--shadow);font-size:16px;font-weight:600}
+  .story-card .em{font-size:34px;display:block;margin-bottom:4px}
+  .scene{position:relative;height:min(46vh,360px);overflow:hidden}
+  .scene .sky{position:absolute;inset:0;transition:background .6s}
+  .scene .ground{position:absolute;left:0;right:0;bottom:0;height:26%;background:#8fd66f;
+    border-top:5px solid #6fb84f}
+  .actor{position:absolute;font-size:60px;transition:left 1.1s ease-in-out,bottom 1.1s ease-in-out,transform .5s;
+    filter:drop-shadow(0 5px 4px rgba(0,0,0,.2));z-index:3}
+  .actor img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #fff;vertical-align:middle}
+  .scene .prop{position:absolute;font-size:40px;z-index:2}
+  .story-text{padding:12px 18px;font-family:'Patrick Hand',cursive;font-size:19px;color:#2b2440;
+    min-height:54px;text-align:center;background:#fffdf6}
+  .story-nav{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 18px 16px;background:#fffdf6}
+
+  /* flashcard: matching picture shown after Pip writes a letter / number / shape */
+  .flash{position:absolute;left:50%;bottom:8px;transform:translate(-50%,16px);z-index:6;
+    display:none;flex-direction:column;align-items:center;gap:4px;opacity:0;pointer-events:none;
+    background:rgba(255,255,255,.93);border:3px solid var(--accent);border-radius:18px;
+    padding:8px 16px 6px;box-shadow:var(--shadow);max-width:94%;
+    transition:opacity .28s ease,transform .28s ease}
+  .flash.show{display:flex;opacity:1;transform:translate(-50%,0)}
+  .flash-pics{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;max-width:600px}
+  .flash-pics img{height:56px;width:56px;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.18))}
+  .flash-pics.many img{height:34px;width:34px}
+  .flash-label{font-family:'Patrick Hand',cursive;font-weight:700;color:#d6418f;
+    font-size:clamp(17px,2.3vw,26px);line-height:1}
+  body.reduce .flash{transition:none}
+
+  /* sensory / calm modes (first-class) */
+  body.calm{--accent:#9fb8d4}
+  body.calm .deco,body.calm .bunting{display:none}
+  body.reduce *{animation:none !important;transition:none !important}
+  body.reduce .conf{display:none}
+
+  /* settings text inputs + Ask Pip chat */
+  .row input.txt{flex:1;font-family:'Fredoka';font-size:14px;padding:8px;border-radius:10px;
+    border:2px solid #e3d8bd;background:#fff;color:var(--ink)}
+  .chat-sheet{width:min(600px,96vw);display:flex;flex-direction:column;max-height:88vh}
+  .chat-log{flex:1 1 auto;min-height:200px;overflow:auto;background:#fbf4e4;border-radius:14px;
+    padding:12px;display:flex;flex-direction:column;gap:8px}
+  .chat-msg{max-width:80%;padding:8px 11px;border-radius:14px;font-family:'Patrick Hand',cursive;
+    font-size:16px;line-height:1.3;white-space:pre-wrap}
+  .chat-msg.pip{align-self:flex-start;background:#fff;border:2px solid var(--blue);color:#2a5f8f}
+  .chat-msg.you{align-self:flex-end;background:#ffe0f0;border:2px solid var(--pink);color:#a33b78}
+  .chat-status{min-height:18px;font-family:'Patrick Hand',cursive;font-size:14px;color:#b5577f;
+    text-align:center;margin:6px 0}
+  .chat-input{display:flex;gap:8px;align-items:center}
+  .chat-input input{flex:1;font-family:'Fredoka';font-size:15px;padding:10px;border-radius:12px;
+    border:2px solid #e3d8bd;background:#fff;color:var(--ink)}
+  .chat-mic{font-size:18px;border:2px solid #e3d8bd;background:#fff;border-radius:12px;
+    padding:6px 10px;cursor:pointer}
+  .chat-send{font-family:'Fredoka';font-weight:600;font-size:15px;border:none;cursor:pointer;
+    padding:10px 16px;border-radius:12px;background:var(--green);color:#fff}
+  .chat-send:disabled,.chat-mic:disabled{opacity:.5;cursor:default}
+</style>
+</head>
+<body>
+  <div class="bunting" id="bunting"></div>
+  <div class="deco sun">☀️</div>
+  <div class="deco plant">🪴</div>
+  <div class="deco clock">🕐</div>
+  <div class="deco poster">A · B · C<br>1 · 2 · 3</div>
+
+  <div class="app">
+    <header>
+      <h1>Pip's Magic Classroom</h1>
+      <span class="tag">tell me what to draw! ✏️</span>
+      <div class="modes">
+        <button class="mode-btn talk" id="btnTalk">💬 Let's Talk</button>
+        <button class="mode-btn" id="btnStory">📖 Story Time</button>
+        <button class="mode-btn" id="btnChat">🗣️ Ask Pip</button>
+        <button class="gear" id="btnGear" title="Grown-up settings">⚙️</button>
+      </div>
+    </header>
+
+    <div class="stage">
+      <!-- BOARD -->
+      <div class="board-col">
+        <div class="board-wrap">
+          <div class="board-canvas-box">
+            <canvas id="board"></canvas>
+            <div class="hint" id="hint">Press a letter or number,<br>or say “draw A”…<br>and watch Pip write it! ✨</div>
+            <div class="pen" id="pen">🖍️</div>
+            <div class="flash" id="flash">
+              <div class="flash-pics" id="flashPics"></div>
+              <div class="flash-label" id="flashLabel"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="crayons" id="crayons"></div>
+
+        <div class="tray">
+          <div class="tabs">
+            <button class="tab on" data-tab="abc">🔤 ABC</button>
+            <button class="tab" data-tab="num">🔢 123</button>
+            <button class="tab" data-tab="shp">⭐ Shapes</button>
+          </div>
+          <div class="gpanel on" id="panel-abc"><div class="grid" id="grid-abc"></div></div>
+          <div class="gpanel" id="panel-num"><div class="grid" id="grid-num"></div></div>
+          <div class="gpanel" id="panel-shp"><div class="grid" id="grid-shp"></div></div>
+        </div>
+      </div>
+
+      <!-- BUDDY -->
+      <div class="buddy-col">
+        <div class="card pip-card">
+          <div class="bubble" id="bubble">Hi! I'm Pip! 🐤</div>
+          <div class="pip-stage">
+            <!-- Pip the innocent little chick-blob -->
+            <svg id="pip" viewBox="0 0 160 150" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="80" cy="140" rx="42" ry="8" fill="rgba(0,0,0,.12)"/>
+              <!-- body -->
+              <path d="M80 24 C36 24 26 64 26 90 C26 124 50 138 80 138 C110 138 134 124 134 90 C134 64 124 24 80 24Z" fill="#ffe14d" stroke="#f0b800" stroke-width="3"/>
+              <!-- wing holding marker -->
+              <path d="M118 86 C140 80 146 100 130 110 C124 114 116 112 112 104Z" fill="#ffd21f" stroke="#f0b800" stroke-width="2.5"/>
+              <!-- marker -->
+              <g transform="rotate(34 132 104)">
+                <rect x="126" y="96" width="9" height="34" rx="3" fill="#ff5a5a" stroke="#d63b3b" stroke-width="2"/>
+                <polygon points="126,130 135,130 130.5,140" fill="#3a3346"/>
+              </g>
+              <!-- cheeks -->
+              <circle cx="52" cy="92" r="9" fill="#ffb3c7" opacity=".8"/>
+              <circle cx="104" cy="92" r="9" fill="#ffb3c7" opacity=".8"/>
+              <!-- eyes -->
+              <g>
+                <ellipse cx="64" cy="74" rx="11" ry="13" fill="#fff" stroke="#e6a800" stroke-width="2"/>
+                <ellipse cx="92" cy="74" rx="11" ry="13" fill="#fff" stroke="#e6a800" stroke-width="2"/>
+                <circle cx="66" cy="77" r="6" fill="#3a3346"/>
+                <circle cx="90" cy="77" r="6" fill="#3a3346"/>
+                <circle cx="68" cy="74" r="2" fill="#fff"/>
+                <circle cx="92" cy="74" r="2" fill="#fff"/>
+                <ellipse class="eyelid" cx="64" cy="74" rx="12" ry="13" fill="#ffe14d"/>
+                <ellipse class="eyelid" cx="92" cy="74" rx="12" ry="13" fill="#ffe14d"/>
+              </g>
+              <!-- beak -->
+              <polygon points="72,90 88,90 80,100" fill="#ff9f43" stroke="#e07e1d" stroke-width="2"/>
+              <!-- tuft -->
+              <path d="M80 24 C78 12 86 8 84 0 C92 6 92 16 88 22" fill="#ffd21f" stroke="#f0b800" stroke-width="2"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card cam-card">
+          <div class="cam-box" id="cambox">
+            <video id="cam" playsinline muted></video>
+            <canvas id="camfx"></canvas>
+            <div class="count-badge" id="countBadge">✋ 0</div>
+            <div class="cam-off" id="camOff">Camera is napting 😴<br>Tap “Camera” to draw with your hand!</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="controls">
+            <button class="ctrl" id="btnMic">🎤 Talk</button>
+            <button class="ctrl" id="btnCam">📷 Camera</button>
+            <button class="ctrl" id="btnAir">✏️ My Turn</button>
+            <button class="ctrl" id="btnNum">✋ Numbers</button>
+            <button class="ctrl wide" id="btnPic">🎨 Pictures: Cartoon</button>
+            <button class="ctrl clear wide" id="btnClear">🧽 Clean the Board</button>
+          </div>
+          <div class="speed">🐢 <input id="speed" type="range" min="500" max="2600" value="1300" step="100"> 🐇</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="confetti" id="confetti"></div>
+
+  <!-- ============ Grown-up Settings ============ -->
+  <div class="overlay" id="settingsOverlay">
+    <div class="sheet">
+      <h2>⚙️ Grown-up Settings</h2>
+
+      <h3>Teacher voice</h3>
+      <div class="row"><label>Voice</label><select id="setVoice"></select></div>
+      <div class="row"><label>Speed</label><input id="setRate" type="range" min="0.6" max="1.2" step="0.05"></div>
+      <div class="row"><label>Pitch</label><input id="setPitch" type="range" min="0.8" max="1.6" step="0.05"></div>
+      <div class="row"><label>Volume</label><input id="setVol" type="range" min="0" max="1" step="0.05"></div>
+      <div class="row"><button class="bigbtn ghost" id="btnTryVoice">🔊 Try the voice</button></div>
+
+      <h3>Talk prompts <span style="font-weight:400;text-transform:none;letter-spacing:0">— how often Pip invites your child to speak</span></h3>
+      <div class="row"><div class="seg" id="setFreq">
+        <button data-f="off">Off</button>
+        <button data-f="gentle">Gentle</button>
+        <button data-f="medium">Medium</button>
+        <button data-f="lots">Lots</button>
+      </div></div>
+      <div class="row"><label class="switch"><input type="checkbox" id="setMicAssist"> Listen for my child's voice (any try counts!)</label></div>
+
+      <h3>Calm &amp; senses</h3>
+      <div class="row"><label class="switch"><input type="checkbox" id="setCalm"> Calm mode (soft colors, no busy decorations)</label></div>
+      <div class="row"><label class="switch"><input type="checkbox" id="setReduce"> Reduce motion (less animation &amp; confetti)</label></div>
+      <div class="row"><label class="switch"><input type="checkbox" id="setMute"> Mute all sounds</label></div>
+
+      <h3>Family faces <span style="font-weight:400;text-transform:none;letter-spacing:0">— stays on this device only</span></h3>
+      <div class="row">
+        <button class="bigbtn ghost" id="btnAddFace">➕ Add a face</button>
+        <input type="file" id="faceFile" accept="image/*" style="display:none">
+      </div>
+      <div class="faces-list" id="facesList"></div>
+
+      <h3>Ask Pip <span style="font-weight:400;text-transform:none;letter-spacing:0">— local AI chat (off by default)</span></h3>
+      <div class="row"><label class="switch"><input type="checkbox" id="setLlm"> Let Pip answer free questions using my local AI</label></div>
+      <div class="row"><label>API URL</label><input type="text" id="setLlmUrl" class="txt"></div>
+      <div class="row"><label>Model</label><input type="text" id="setLlmModel" class="txt"></div>
+      <div class="row"><label>API key</label><input type="text" id="setLlmKey" class="txt" placeholder="(optional — Ollama needs none)"></div>
+      <div class="row"><button class="bigbtn ghost" id="btnTestLlm">🔌 Test connection</button></div>
+      <div class="row"><span id="llmStatus" style="font-family:'Patrick Hand',cursive;font-size:14px;color:#8a7c5e"></span></div>
+
+      <h3 style="margin-top:18px">Smarter teaching <span style="font-weight:400;text-transform:none;letter-spacing:0">— Claude Fable 5 (cloud, off by default)</span></h3>
+      <div class="row"><span style="font-family:'Patrick Hand',cursive;font-size:13px;color:#8a7c5e">A cloud helper is smarter and can look at what your child DRAWS. It uses the internet and your own API key. Family photos are never sent — only words and (if you allow it) the whiteboard drawing. The key is stored in this browser only.</span></div>
+      <div class="row"><label class="switch"><input type="checkbox" id="setVlm"> Use the smarter cloud helper (Claude Fable 5)</label></div>
+      <div class="row"><label>API key</label><input type="password" id="setVlmKey" class="txt" placeholder="Your Anthropic API key (sk-ant-…)"></div>
+      <div class="row"><label>Model</label><input type="text" id="setVlmModel" class="txt"></div>
+      <div class="row"><label class="switch"><input type="checkbox" id="setVlmDraw"> Let Pip see what my child draws (sends the drawing, never a face)</label></div>
+      <div class="row"><button class="bigbtn ghost" id="btnTestVlm">🔌 Test cloud helper</button></div>
+      <div class="row"><span id="vlmStatus" style="font-family:'Patrick Hand',cursive;font-size:14px;color:#8a7c5e"></span></div>
+
+      <div class="row" style="margin-top:16px;justify-content:flex-end">
+        <button class="bigbtn green" id="btnCloseSettings">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Ask Pip — local LLM chat ============ -->
+  <div class="overlay" id="chatOverlay">
+    <div class="sheet chat-sheet">
+      <h2 style="margin-bottom:8px">🗣️ Ask Pip</h2>
+      <div class="chat-log" id="chatLog"></div>
+      <div class="chat-status" id="chatStatus"></div>
+      <div class="chat-input">
+        <input type="text" id="chatText" placeholder="Type a question for Pip…">
+        <button class="chat-mic" id="chatMic" title="Speak to Pip">🎤</button>
+        <button class="chat-send" id="chatSend">Send</button>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:8px">
+        <button class="bigbtn ghost" id="btnCloseChat">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Talk prompt (gentle, no-fail) ============ -->
+  <div class="overlay" id="talkOverlay">
+    <div class="sheet talk-sheet">
+      <div class="firstthen">
+        <span class="ft">First: look 👀</span><span class="arrow">→</span><span class="ft">Then: say it 🗣️</span>
+      </div>
+      <div class="prompt-q" id="promptQ">Can you say it?</div>
+      <div class="prompt-visual" id="promptVisual"></div>
+      <div class="listening" id="listening"><span class="mic-wave"><i></i><i></i><i></i><i></i></span> I'm listening… take your time</div>
+      <div class="choices" id="choices"></div>
+      <div class="reward-tray" id="rewardTray"></div>
+      <div class="talk-actions">
+        <button class="bigbtn ghost" id="btnSkipPrompt">Maybe later</button>
+        <button class="bigbtn" id="btnAnotherPrompt" style="display:none">Another one! ✨</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Story Time ============ -->
+  <div class="overlay" id="storyOverlay">
+    <div class="sheet story-sheet">
+      <div class="story-pick" id="storyPick">
+        <h2 style="padding:0 2px">📖 Pick a story</h2>
+        <div class="story-grid" id="storyGrid"></div>
+        <div class="row" style="justify-content:flex-end;margin-top:14px">
+          <button class="bigbtn ghost" id="btnCloseStoryPick">Close</button>
+        </div>
+      </div>
+      <div id="storyPlay" style="display:none">
+        <div class="scene" id="scene">
+          <div class="sky" id="sky"></div>
+          <div class="ground"></div>
+        </div>
+        <div class="story-text" id="storyText">…</div>
+        <div class="story-nav">
+          <button class="bigbtn ghost" id="btnStoryExit">✖ Stop</button>
+          <button class="bigbtn green" id="btnStoryNext">Next ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MediaPipe Hands (pinned versions) -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1675466124/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+
+<script>
+/* ============================================================
+   Pip's Magic Classroom — single-file UKG learning game
+   Core spine (buttons → draw → speak) works with NO camera/mic.
+   ============================================================ */
+"use strict";
+
+const $=id=>document.getElementById(id);   // tiny DOM helper — declared first; used throughout (incl. early voice setup)
+
+/* ---------- Canvas + logical coordinate system ---------- */
+const W = 1024, H = 700;            // logical board size
+const PAD = 70;                     // inner margin for glyphs
+const board = document.getElementById('board');
+const ctx = board.getContext('2d');
+const penEl = document.getElementById('pen');
+const hintEl = document.getElementById('hint');
+let dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+let lastAir = null;         // last pen point for free-/air-draw — declared before clearBoard() below uses it
+
+function sizeBoard(){
+  board.width = W * dpr; board.height = H * dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+sizeBoard();
+function clearBoard(){ ctx.save(); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,W,H); ctx.restore(); lastAir=null; }
+clearBoard();
+
+const region = { x:PAD, y:PAD+30, w:W-2*PAD, h:H-2*PAD-30 };
+
+/* ---------- State ---------- */
+let color = getCSS('--blue');
+let drawToken = 0;          // cancels in-flight animations
+let busy = false;
+function getCSS(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function durFor(n){ const base = +document.getElementById('speed').value; return base * (0.7 + 0.3*n); }
+
+/* ---------- Pen overlay (logical -> CSS %) ---------- */
+function showPen(on){ penEl.classList.toggle('show', on); }
+function movePen(lx,ly){ penEl.style.left = (lx/W*100)+'%'; penEl.style.top = (ly/H*100)+'%'; }
+
+/* ============================================================
+   Speech (read-aloud)
+   ============================================================ */
+const bubble = document.getElementById('bubble');
+
+/* ---------- Persisted grown-up settings ---------- */
+const DEFAULTS = { voiceName:'', rate:0.92, pitch:1.12, volume:1, mute:false,
+  freq:'gentle', micAssist:false, calm:false, reduce:false, faces:[],
+  llmEnabled:false, llmUrl:'http://localhost:11434/v1/chat/completions',
+  llmModel:'qwen2.5:7b', llmKey:'',
+  /* Smarter teaching — Claude Fable 5 (cloud VLM). Off by default, parent-gated.
+     Only words and (if allowed) the whiteboard DRAWING are sent — never a face.
+     Keep these keys in sync with pip_classroom/settings_store.py. */
+  vlmEnabled:false, vlmKey:'', vlmModel:'claude-fable-5',
+  vlmSeeDrawings:false, vlmConsent:false };
+let settings = loadSettings();
+function loadSettings(){
+  try{ return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('pip_settings')||'{}')); }
+  catch(e){ return Object.assign({}, DEFAULTS); }
+}
+function saveSettings(){ try{ localStorage.setItem('pip_settings', JSON.stringify(settings)); }catch(e){} }
+
+/* female-leaning English voices, ranked so the warmest "teacher" voices win */
+let voiceList = [], voice = null;
+function femaleScore(v){
+  const n=(v.name||'').toLowerCase();
+  if(/zira|samantha|aria|jenny|sonia|libby|hazel|susan|female|salli|joanna|emma|amy|kimberly|google uk english female|google us english/.test(n)) return 3;
+  if(/male|david|mark|george|guy|fred/.test(n)) return -2;
+  return /en/i.test(v.lang)?1:0;
+}
+function refreshVoices(){
+  if(!('speechSynthesis' in window)) return;
+  voiceList = speechSynthesis.getVoices()
+    .filter(v=>/en/i.test(v.lang))
+    .sort((a,b)=>femaleScore(b)-femaleScore(a));
+  if(!voiceList.length) voiceList = speechSynthesis.getVoices();
+  voice = voiceList.find(v=>v.name===settings.voiceName) || voiceList[0] || null;
+  if(typeof buildVoicePicker==='function') buildVoicePicker();
+}
+if ('speechSynthesis' in window){ refreshVoices(); speechSynthesis.onvoiceschanged = refreshVoices; }
+function setBubble(t){ bubble.textContent = t; }
+
+/* speak(): fire-and-forget. speakAsync(): resolves when finished (story pacing). */
+function speak(text){ _speak(text); }
+function speakAsync(text){ return new Promise(res=>_speak(text, res)); }
+/* speakChat(): QUEUE a sentence without cancelling — lets Pip speak a streamed
+   reply sentence-by-sentence (utterances play back-to-back). No bubble update. */
+function speakChat(text){
+  if(settings.mute || !('speechSynthesis' in window) || !text.trim()) return;
+  try{ const u = new SpeechSynthesisUtterance(text);
+    u.rate = settings.rate; u.pitch = settings.pitch; u.volume = settings.volume;
+    if(voice) u.voice = voice; speechSynthesis.speak(u);
+  }catch(e){}
+}
+function _speak(text, done){
+  setBubble(text);
+  try{
+    if(settings.mute || !('speechSynthesis' in window)){ if(done) setTimeout(done, Math.min(2600, 350+text.length*45)); return; }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = settings.rate; u.pitch = settings.pitch; u.volume = settings.volume;
+    if(voice) u.voice = voice;
+    if(done){ u.onend = ()=>done(); u.onerror = ()=>done(); }
+    speechSynthesis.speak(u);
+  }catch(e){ if(done) done(); }
+}
+
+const FACTS = {A:'Apple',B:'Ball',C:'Cat',D:'Dog',E:'Elephant',F:'Fish',G:'Goat',H:'Hat',
+  I:'Igloo',J:'Jug',K:'Kite',L:'Lion',M:'Monkey',N:'Nest',O:'Orange',P:'Parrot',Q:'Queen',
+  R:'Rabbit',S:'Sun',T:'Tiger',U:'Umbrella',V:'Van',W:'Watch',X:'Xylophone',Y:'Yak',Z:'Zebra'};
+
+/* ============================================================
+   Glyph drawing engine: ghost outline + ink fill-reveal + pen follow
+   ============================================================ */
+const OSS = 2; // offscreen supersample
+function makeGlyph(char, w, h, col){
+  const c = document.createElement('canvas');
+  c.width = w*OSS; c.height = h*OSS;
+  const g = c.getContext('2d');
+  g.scale(OSS,OSS);
+  g.fillStyle = col;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  let fs = h*0.92;
+  g.font = `700 ${fs}px Fredoka, sans-serif`;
+  // shrink to fit width
+  while(g.measureText(char).width > w*0.9 && fs > 8){ fs -= 2; g.font = `700 ${fs}px Fredoka, sans-serif`; }
+  g.fillText(char, w/2, h/2 + h*0.02);
+  // per-column vertical midpoints (for pen tracing)
+  const data = g.getImageData(0,0,c.width,c.height).data;
+  const cols = [];
+  for(let x=0; x<c.width; x+=2){
+    let top=-1, bot=-1;
+    for(let y=0; y<c.height; y+=2){
+      if(data[(y*c.width + x)*4 + 3] > 40){ if(top<0) top=y; bot=y; }
+    }
+    if(top>=0) cols.push((top+bot)/2/OSS);
+    else cols.push(null);
+  }
+  // fill nulls with neighbours so pen never jumps to 0
+  let last = h/2;
+  for(let i=0;i<cols.length;i++){ if(cols[i]==null) cols[i]=last; else last=cols[i]; }
+  return { canvas:c, cols };
+}
+
+async function drawText(str){
+  if(busy) drawToken++;          // interrupt anything running
+  const chars = [...String(str).toUpperCase()].filter(c=>/[A-Z0-9]/.test(c));
+  if(!chars.length){ speak("Hmm, I can draw letters and numbers!"); return; }
+  await document.fonts.ready;
+  hideFlash();
+  const tok = ++drawToken; busy = true; hintEl.style.display='none';
+  clearBoard(); showPen(true); pip.classList.add('drawing');
+
+  // layout row, centered
+  const n = chars.length;
+  let cw = Math.min(region.w/n, region.h*0.85, region.w*0.92);
+  const ch = Math.min(region.h, cw*1.25);
+  const totalW = cw*n;
+  let x0 = region.x + (region.w - totalW)/2;
+  const y0 = region.y + (region.h - ch)/2;
+
+  for(let i=0;i<n;i++){
+    if(tok!==drawToken){ busy=false; return; }
+    const cell = { x:x0+i*cw, y:y0, w:cw, h:ch, cy:y0+ch/2 };
+    const glyph = makeGlyph(chars[i], cw, ch, color);
+    // faint ghost template
+    ctx.save(); ctx.globalAlpha = .13; ctx.drawImage(glyph.canvas, cell.x, cell.y, cw, ch); ctx.restore();
+    // animated ink reveal
+    const ok = await animate(durFor(1), t=>{
+      ctx.save();
+      ctx.beginPath(); ctx.rect(cell.x, cell.y, cw*t, ch); ctx.clip();
+      ctx.drawImage(glyph.canvas, cell.x, cell.y, cw, ch);
+      ctx.restore();
+      const idx = Math.min(glyph.cols.length-1, Math.floor(t*glyph.cols.length));
+      movePen(cell.x + cw*t, cell.y + glyph.cols[idx]);
+    }, tok);
+    if(!ok){ busy=false; return; }
+  }
+  showPen(false); pip.classList.remove('drawing'); busy=false;
+  speakWord(chars);
+  showFlashForText(chars);
+  celebrate();
+}
+
+function speakWord(chars){
+  if(chars.length===1){
+    const c = chars[0];
+    if(/[A-Z]/.test(c)) speak(`${c}! ${c} is for ${FACTS[c]}!`);
+    else speak(`Number ${c}! Can you count to ${c}?`);
+  } else {
+    speak(`${chars.join(', ')}. That spells ${chars.join('')}! Great job!`);
+  }
+}
+
+/* ---------- Shapes: animated outline stroke ---------- */
+function shapePoints(name){
+  const cx=W/2, cy=region.y+region.h/2, R=Math.min(region.w,region.h)*0.38;
+  const P=[];
+  const push=(x,y)=>P.push([x,y]);
+  if(name==='circle'){ for(let a=-Math.PI/2;a<=Math.PI*1.5+0.01;a+=Math.PI/40) push(cx+Math.cos(a)*R, cy+Math.sin(a)*R); }
+  else if(name==='square'){ const s=R; const c=[[cx-s,cy-s],[cx+s,cy-s],[cx+s,cy+s],[cx-s,cy+s],[cx-s,cy-s]];
+    for(let i=0;i<c.length-1;i++) for(let t=0;t<=1;t+=0.05) push(c[i][0]+(c[i+1][0]-c[i][0])*t, c[i][1]+(c[i+1][1]-c[i][1])*t); }
+  else if(name==='triangle'){ const v=[[cx,cy-R],[cx+R*0.95,cy+R*0.75],[cx-R*0.95,cy+R*0.75],[cx,cy-R]];
+    for(let i=0;i<v.length-1;i++) for(let t=0;t<=1;t+=0.04) push(v[i][0]+(v[i+1][0]-v[i][0])*t, v[i][1]+(v[i+1][1]-v[i][1])*t); }
+  else if(name==='star'){ const pts=[]; for(let i=0;i<=10;i++){ const a=-Math.PI/2+i*Math.PI/5; const r=i%2?R*0.45:R; pts.push([cx+Math.cos(a)*r, cy+Math.sin(a)*r]); }
+    for(let i=0;i<pts.length-1;i++) for(let t=0;t<=1;t+=0.06) push(pts[i][0]+(pts[i+1][0]-pts[i][0])*t, pts[i][1]+(pts[i+1][1]-pts[i][1])*t); }
+  else if(name==='heart'){ for(let a=0;a<=Math.PI*2+0.01;a+=Math.PI/50){ const x=16*Math.pow(Math.sin(a),3); const y=13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a); push(cx+x*(R/17), cy-y*(R/17)); } }
+  return P;
+}
+async function drawShape(name){
+  if(busy) drawToken++;
+  const tok = ++drawToken; busy=true; hintEl.style.display='none';
+  hideFlash();
+  clearBoard(); showPen(true); pip.classList.add('drawing');
+  const pts = shapePoints(name);
+  let total=0; const seg=[];
+  for(let i=0;i<pts.length-1;i++){ const d=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]); seg.push(d); total+=d; }
+  ctx.lineWidth=16; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle=color;
+  let i=0, acc=0, last=pts[0];
+  const ok = await animate(durFor(1.4), t=>{
+    const targ=t*total;
+    while(i<pts.length-1 && acc<targ){
+      const next=pts[i+1], d=seg[i];
+      if(acc+d<=targ){ line(last,next); last=next; acc+=d; i++; }
+      else { const f=(targ-acc)/d; const m=[last[0]+(next[0]-last[0])*f, last[1]+(next[1]-last[1])*f]; line(last,m); last=m; acc=targ; }
+    }
+    movePen(last[0], last[1]);
+  }, tok);
+  if(!ok){ busy=false; return; }
+  showPen(false); pip.classList.remove('drawing'); busy=false;
+  const says={circle:'A circle! Round and round!',square:'A square! Four straight sides!',
+    triangle:'A triangle! It has three corners!',star:'A twinkly star! ⭐',heart:'A heart! I love it! ❤️'};
+  speak(says[name]||'Ta-da!'); showFlashForShape(name); celebrate();
+}
+function line(a,b){ ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); }
+
+/* ---------- animation helper with cancel token ---------- */
+function animate(dur, fn, tok){
+  return new Promise(res=>{
+    const st = performance.now();
+    function step(now){
+      if(tok!==drawToken){ res(false); return; }
+      const t = Math.min(1,(now-st)/dur);
+      fn(t);
+      if(t<1) requestAnimationFrame(step); else res(true);
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+/* ============================================================
+   Pip reactions + confetti + chime
+   ============================================================ */
+const pip = document.getElementById('pip');
+function celebrate(){
+  pip.classList.remove('happy'); void pip.offsetWidth; pip.classList.add('happy');
+  if(!settings.reduce) confetti();
+  chime();
+}
+const confettiBox = document.getElementById('confetti');
+function confetti(){
+  if(settings.reduce) return;
+  const emo=['⭐','🎉','✨','🌈','💛','💙','🎈'];
+  for(let i=0;i<26;i++){
+    const s=document.createElement('div'); s.className='conf'; s.textContent=emo[(Math.random()*emo.length)|0];
+    s.style.left=Math.random()*100+'%'; s.style.fontSize=(16+Math.random()*18)+'px';
+    s.style.animationDuration=(1.6+Math.random()*1.4)+'s'; s.style.animationDelay=(Math.random()*0.3)+'s';
+    confettiBox.appendChild(s); setTimeout(()=>s.remove(), 3200);
+  }
+}
+let actx=null;
+function chime(){
+  if(settings.mute) return;
+  const vol = 0.18 * settings.volume;
+  try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const notes=[523,659,784]; notes.forEach((f,i)=>{ const o=actx.createGain(); o.gain.value=0;
+      const osc=actx.createOscillator(); osc.type='sine'; osc.frequency.value=f; osc.connect(o); o.connect(actx.destination);
+      const t=actx.currentTime+i*0.12; o.gain.setValueAtTime(0,t); o.gain.linearRampToValueAtTime(vol,t+0.03);
+      o.gain.exponentialRampToValueAtTime(.001,t+0.35); osc.start(t); osc.stop(t+0.4); });
+  }catch(e){}
+}
+
+/* ============================================================
+   Build palettes, alphabet/number/shape buttons, crayons
+   ============================================================ */
+const COLORS=[['Red','--red'],['Orange','--orange'],['Yellow','--yellow'],['Green','--green'],
+  ['Blue','--blue'],['Purple','--purple'],['Pink','--pink'],['Brown','--brown'],['Black','--black']];
+const COLOR_HEX={}; COLORS.forEach(([n,v])=>COLOR_HEX[n.toLowerCase()]=getCSS(v));
+const crayonBox=document.getElementById('crayons');
+COLORS.forEach(([name,v],i)=>{
+  const b=document.createElement('button'); b.className='crayon'+(v==='--blue'?' sel':'');
+  b.style.background=getCSS(v); b.title=name; b.dataset.color=getCSS(v);
+  b.onclick=()=>{ color=getCSS(v); document.querySelectorAll('.crayon').forEach(c=>c.classList.remove('sel')); b.classList.add('sel'); };
+  crayonBox.appendChild(b);
+});
+function setColorByName(name){
+  const hex=COLOR_HEX[name]; if(!hex) return false;
+  color=hex; document.querySelectorAll('.crayon').forEach(c=>c.classList.toggle('sel', c.dataset.color===hex));
+  speak(`${name.charAt(0).toUpperCase()+name.slice(1)}!`); return true;
+}
+
+const gAbc=document.getElementById('grid-abc'), gNum=document.getElementById('grid-num'), gShp=document.getElementById('grid-shp');
+'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(ch=>{ const b=document.createElement('button'); b.className='gbtn'; b.textContent=ch; b.onclick=()=>drawText(ch); gAbc.appendChild(b); });
+for(let n=0;n<=20;n++){ const b=document.createElement('button'); b.className='gbtn'; b.textContent=String(n); b.onclick=()=>drawText(String(n)); gNum.appendChild(b); }
+[['Circle','circle','⚪'],['Square','square','🟦'],['Triangle','triangle','🔺'],['Star','star','⭐'],['Heart','heart','❤️']]
+  .forEach(([label,key,emo])=>{ const b=document.createElement('button'); b.className='gbtn shape'; b.textContent=emo+' '+label; b.onclick=()=>drawShape(key); gShp.appendChild(b); });
+
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on')); t.classList.add('on');
+  document.querySelectorAll('.gpanel').forEach(p=>p.classList.remove('on'));
+  document.getElementById('panel-'+t.dataset.tab).classList.add('on');
+});
+
+// bunting flags
+const bunt=document.getElementById('bunting'); for(let i=0;i<24;i++){ const f=document.createElement('div'); f.className='flag'; bunt.appendChild(f); }
+
+/* ============================================================
+   Voice commands (webkitSpeechRecognition) — bonus input
+   ============================================================ */
+const NUMWORDS={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+let recog=null, micOn=false;
+const btnMic=document.getElementById('btnMic');
+function setupRecog(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ speak("Your browser can't hear me — but the buttons work great!"); return null; }
+  const r = new SR(); r.lang='en-US'; r.continuous=true; r.interimResults=false;
+  r.onresult=(e)=>{ const t=e.results[e.results.length-1][0].transcript.toLowerCase().trim(); parseCommand(t); };
+  r.onerror=(e)=>{ if(e.error==='not-allowed'){ micOn=false; btnMic.classList.remove('on'); speak("I need permission to hear you."); } };
+  r.onend=()=>{ if(micOn){ try{ r.start(); }catch(e){} } };
+  return r;
+}
+function parseCommand(t){
+  // color
+  for(const k in COLOR_HEX){ if(t.includes(k)){ if(setColorByName(k)) return; } }
+  if(/\b(clear|clean|erase|rub|wipe|new)\b/.test(t)){ clearBoard(); speak("All clean! ✨"); return; }
+  if(/\b(my turn|let me|i draw|i want to draw)\b/.test(t)){ if(!airOn) toggleAir(); return; }
+  if(/\b(your turn|you draw|pip draw)\b/.test(t)){ if(airOn) toggleAir(); return; }
+  // shapes
+  const shp={circle:'circle',round:'circle',square:'square',box:'square',triangle:'triangle',star:'star',heart:'heart'};
+  for(const k in shp){ if(t.includes(k)){ drawShape(shp[k]); return; } }
+  // number words
+  for(const w in NUMWORDS){ if(new RegExp('\\b'+w+'\\b').test(t)){ drawText(String(NUMWORDS[w])); return; } }
+  // draw / write / letter / number  <rest>
+  let m = t.match(/(?:draw|write|spell|show|make)\s+(?:a|an|the|me)?\s*(.+)/);
+  if(!m) m = t.match(/(?:letter|number)\s+(.+)/);
+  if(m){ const cleaned=m[1].replace(/[^a-z0-9 ]/g,''); if(cleaned.trim()){ drawText(cleaned.trim()); return; } }
+  // bare single token
+  const tok=t.replace(/[^a-z0-9]/g,''); if(tok.length>=1 && tok.length<=10){ drawText(tok); return; }
+  speak("Try saying: draw A, or draw a star!");
+}
+btnMic.onclick=()=>{
+  if(!recog) recog=setupRecog(); if(!recog) return;
+  micOn=!micOn; btnMic.classList.toggle('on',micOn);
+  if(micOn){ try{ recog.start(); speak("I'm listening! Say draw A!"); }catch(e){} }
+  else { try{ recog.stop(); }catch(e){} setBubble("Mic off 🤫"); }
+};
+
+/* ============================================================
+   Camera: MediaPipe Hands — air-draw + finger counting (bonus)
+   ============================================================ */
+const video=document.getElementById('cam'), camfx=document.getElementById('camfx');
+const camOff=document.getElementById('camOff'), countBadge=document.getElementById('countBadge');
+const fxctx=camfx.getContext('2d');
+let hands=null, camera=null, camStarted=false;
+let airOn=false, numOn=false;   // lastAir is declared up in State (see above)
+const btnCam=document.getElementById('btnCam'), btnAir=document.getElementById('btnAir'), btnNum=document.getElementById('btnNum');
+
+async function startCamera(){
+  if(typeof Hands==='undefined' || typeof Camera==='undefined'){ speak("Camera helper didn't load — please run on localhost in Chrome."); return false; }
+  try{
+    hands=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${f}`});
+    hands.setOptions({maxNumHands:2, modelComplexity:0, minDetectionConfidence:0.6, minTrackingConfidence:0.6});
+    hands.onResults(onHands);
+    camera=new Camera(video,{onFrame:async()=>{ await hands.send({image:video}); }, width:640, height:480});
+    await camera.start();
+    camStarted=true; camOff.style.display='none';
+    camfx.width=640; camfx.height=480;
+    speak("I can see your hand! Point your finger to draw! ☝️");
+    return true;
+  }catch(e){ speak("I couldn't open the camera. Check permissions and use localhost."); return false; }
+}
+btnCam.onclick=async()=>{
+  if(!camStarted){ btnCam.textContent='⏳ …'; const ok=await startCamera(); btnCam.textContent='📷 Camera'; btnCam.classList.toggle('on',ok); }
+  else { btnCam.classList.toggle('on'); /* leave running */ }
+};
+function toggleAir(){ airOn=!airOn; btnAir.classList.toggle('on',airOn);
+  if(airOn){ if(!camStarted) btnCam.click(); speak("Your turn! Point one finger and draw! ☝️"); } else { airPens={}; showPen(false); } }
+btnAir.onclick=toggleAir;
+btnNum.onclick=()=>{ numOn=!numOn; btnNum.classList.toggle('on',numOn); countBadge.classList.toggle('on',numOn);
+  if(numOn){ if(!camStarted) btnCam.click(); speak("Show me your fingers! How many? ✋"); } };
+
+function fingerUp(lm,tip,pip){ return lm[tip].y < lm[pip].y; }
+function countFingers(lm){
+  let c=0;
+  if(fingerUp(lm,8,6)) c++; if(fingerUp(lm,12,10)) c++; if(fingerUp(lm,16,14)) c++; if(fingerUp(lm,20,18)) c++;
+  // simple thumb test
+  const d=(a,b)=>Math.hypot(lm[a].x-lm[b].x, lm[a].y-lm[b].y);
+  if(d(4,5) > d(3,5)*1.15) c++;
+  return c;
+}
+let stableCount=-1, stableSince=0, announced=false;
+
+/* ---- air-draw pen tracks (one continuous pen per hand) ----
+   margin: central camera zone -> full board · ema: smoothing
+   lift: up-frames before pen lifts (kills flicker) · grace: missed frames bridged */
+const AIR={margin:0.15, ema:0.5, lift:3, grace:4, drop:12};
+let airPens={};                                  // handedness-label -> pen track
+function airRemap(nx,ny){
+  const m=AIR.margin, span=1-2*m;
+  return [ Math.min(1,Math.max(0,(nx-m)/span))*W, Math.min(1,Math.max(0,(ny-m)/span))*H ];
+}
+function airUpdatePen(label, lm){
+  const [cx,cy]=airRemap(1-lm[8].x, lm[8].y);    // (1-x): match the mirrored preview
+  const rawDown = (lm[8].y<lm[6].y) && !(lm[12].y<lm[10].y);   // index up, middle down
+  let pen=airPens[label];
+  if(!pen){ pen={sx:cx,sy:cy,last:null,down:false,up:0,miss:0}; airPens[label]=pen; }
+  else { const a=AIR.ema; pen.sx=a*cx+(1-a)*pen.sx; pen.sy=a*cy+(1-a)*pen.sy; }
+  pen.miss=0;
+  if(rawDown){ pen.up=0; pen.down=true; }
+  else { pen.up++; if(pen.up>=AIR.lift) pen.down=false; }
+  if(pen.down){
+    if(pen.last){ ctx.strokeStyle=color; ctx.lineWidth=11; ctx.lineCap='round'; ctx.lineJoin='round';
+      ctx.beginPath(); ctx.moveTo(pen.last[0],pen.last[1]); ctx.lineTo(pen.sx,pen.sy); ctx.stroke(); hintEl.style.display='none'; }
+    pen.last=[pen.sx,pen.sy];
+  } else pen.last=null;
+}
+function airRetire(){
+  for(const k in airPens){ const p=airPens[k];
+    if(p.miss>=AIR.grace){ p.down=false; p.last=null; }   // lift after grace (new stroke on return)
+    if(p.miss>=AIR.drop) delete airPens[k];
+  }
+}
+function airCursor(){
+  const active=Object.values(airPens).filter(p=>p.miss===0);
+  if(active.length){ const p=active.find(p=>p.down)||active[0]; showPen(true); movePen(p.sx,p.sy); }
+  else showPen(false);
+}
+function onHands(res){
+  fxctx.clearRect(0,0,camfx.width,camfx.height);
+  const hands=res.multiHandLandmarks||[], handed=res.multiHandedness||[];
+  if(!hands.length){
+    if(airOn){ for(const k in airPens) airPens[k].miss++; airRetire(); airCursor(); }
+    return;
+  }
+  if(window.drawConnectors && window.HAND_CONNECTIONS){
+    for(const lm of hands){
+      drawConnectors(fxctx,lm,HAND_CONNECTIONS,{color:'#ffffffaa',lineWidth:3});
+      drawLandmarks(fxctx,lm,{color:'#ff7bbf',lineWidth:1,radius:3});
+    }
+  }
+  // unique, stable label per hand (so two hands never swap/bridge a stroke)
+  const labels=[], used={};
+  for(let i=0;i<hands.length;i++){
+    let lb=(handed[i] && handed[i].label) ? handed[i].label : ('Hand'+i);
+    while(used[lb]) lb+='*';
+    used[lb]=1; labels.push(lb);
+  }
+  // air draw — each hand owns its own continuous pen
+  if(airOn){
+    for(let i=0;i<hands.length;i++) airUpdatePen(labels[i], hands[i]);
+    for(const k in airPens){ if(!used[k]) airPens[k].miss++; }
+    airRetire(); airCursor();
+  }
+  // number game — both hands count (up to 10 fingers)
+  if(numOn){
+    let cnt=0; for(const lm of hands) cnt+=countFingers(lm);
+    countBadge.textContent='✋ '+cnt;
+    const now=performance.now();
+    if(cnt!==stableCount){ stableCount=cnt; stableSince=now; announced=false; }
+    else if(!announced && cnt>=1 && now-stableSince>1100 && !busy){
+      announced=true; speak(`I see ${cnt} finger${cnt>1?'s':''}! Let's draw ${cnt}!`); drawText(String(cnt));
+    }
+  }
+}
+window.__air = { onHands, on(){airOn=true;}, off(){airOn=false;}, pens:()=>airPens };  // headless test hook (harmless)
+
+/* ============================================================
+   Flashcard pictures — show a matching picture of the object,
+   a counting set, or the shape whenever Pip writes/draws something.
+   Assets live in assets/manifest.json + assets/{cartoon,photo}/…
+   ============================================================ */
+let ASSETS=null;                 // loaded picture manifest
+let picStyle='cartoon';          // 'cartoon' | 'photo' | 'off'
+let lastFlash=null;              // current card, so the style toggle can re-render it
+const flashEl=document.getElementById('flash');
+const flashPics=document.getElementById('flashPics');
+const flashLabel=document.getElementById('flashLabel');
+const btnPic=document.getElementById('btnPic');
+
+fetch('assets/manifest.json').then(r=>r.ok?r.json():null).then(m=>{ ASSETS=m; renderFlash(); })
+  .catch(()=>{ ASSETS=null; });
+
+function picURL(entry){
+  if(!entry) return null;
+  const rel=(picStyle==='photo' && entry.photo) ? entry.photo : entry.cartoon;
+  return rel ? 'assets/'+rel : null;
+}
+function flashImg(entry,alt){
+  const u=picURL(entry); if(!u) return null;
+  const im=document.createElement('img'); im.src=u; im.alt=alt||'';
+  // if a photo fails to load, gracefully fall back to the cartoon
+  im.onerror=()=>{ if(entry.cartoon && im.src.indexOf(entry.cartoon)<0) im.src='assets/'+entry.cartoon; };
+  return im;
+}
+function hideFlash(){ lastFlash=null; if(flashEl) flashEl.classList.remove('show'); }
+function renderFlash(){
+  if(!flashEl) return;
+  if(!ASSETS || picStyle==='off' || !lastFlash){ flashEl.classList.remove('show'); return; }
+  flashPics.innerHTML=''; flashPics.classList.remove('many');
+  let label='';
+  if(lastFlash.kind==='letter'){
+    const e=ASSETS.letters[lastFlash.ch];
+    if(!e){ flashEl.classList.remove('show'); return; }
+    const im=flashImg(e,e.word); if(im) flashPics.appendChild(im);
+    label=`${lastFlash.ch} is for ${e.word}`;
+  } else if(lastFlash.kind==='count'){
+    const e=ASSETS.count, n=lastFlash.n;
+    if(n>8) flashPics.classList.add('many');
+    for(let i=0;i<n;i++){ const im=flashImg(e,e.word); if(im) flashPics.appendChild(im); }
+    const w=ASSETS.numberWords && ASSETS.numberWords[n];
+    label = n>0 ? `${n} — ${w||n}!` : '0 — zero!';
+  } else if(lastFlash.kind==='shape'){
+    const e=ASSETS.shapes[lastFlash.name];
+    if(!e){ flashEl.classList.remove('show'); return; }
+    const im=flashImg(e,e.word); if(im) flashPics.appendChild(im);
+    label=e.word;
+  }
+  flashLabel.textContent=label;
+  flashEl.classList.add('show');
+}
+function showFlashForText(chars){
+  if(chars.length===1 && /[A-Z]/.test(chars[0])){ lastFlash={kind:'letter',ch:chars[0]}; renderFlash(); return; }
+  if(chars.length && chars.every(c=>/[0-9]/.test(c))){
+    const n=parseInt(chars.join(''),10);
+    if(n>=0 && n<=20){ lastFlash={kind:'count',n}; renderFlash(); return; }
+  }
+  hideFlash();   // spelled words / numbers above 20: no card
+}
+function showFlashForShape(name){ lastFlash={kind:'shape',name}; renderFlash(); }
+
+function picLabel(){ return picStyle==='cartoon' ? '🎨 Pictures: Cartoon'
+  : picStyle==='photo' ? '📷 Pictures: Photo' : '🚫 Pictures: Off'; }
+if(btnPic){
+  btnPic.textContent=picLabel(); btnPic.classList.add('on');
+  btnPic.onclick=()=>{
+    picStyle = picStyle==='cartoon' ? 'photo' : picStyle==='photo' ? 'off' : 'cartoon';
+    btnPic.textContent=picLabel(); btnPic.classList.toggle('on', picStyle!=='off');
+    renderFlash();
+  };
+}
+
+/* ---------- Mouse/touch free-draw on the board (always on) ---------- */
+let mouseDown=false;
+function boardPt(ev){ const r=board.getBoundingClientRect(); const p=ev.touches?ev.touches[0]:ev;
+  return [ (p.clientX-r.left)/r.width*W, (p.clientY-r.top)/r.height*H ]; }
+function md(ev){ if(busy) return; mouseDown=true; lastAir=boardPt(ev); hintEl.style.display='none'; ev.preventDefault(); }
+function mm(ev){ if(!mouseDown||busy) return; const p=boardPt(ev);
+  ctx.strokeStyle=color; ctx.lineWidth=11; ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.beginPath(); ctx.moveTo(lastAir[0],lastAir[1]); ctx.lineTo(p[0],p[1]); ctx.stroke(); lastAir=p; ev.preventDefault(); }
+function mu(){ mouseDown=false; lastAir=null; }
+board.addEventListener('mousedown',md); board.addEventListener('mousemove',mm); window.addEventListener('mouseup',mu);
+board.addEventListener('touchstart',md,{passive:false}); board.addEventListener('touchmove',mm,{passive:false}); window.addEventListener('touchend',mu);
+
+/* ---------- Clear ---------- */
+document.getElementById('btnClear').onclick=()=>{ clearBoard(); hideFlash(); hintEl.style.display='block'; speak("All clean! What's next? ✨"); };
+
+/* ============================================================
+   UPGRADE MODULE: settings · family faces · talk prompts · stories
+   Evidence-led: First-Then structure, generous wait, errorless
+   "any attempt = success", tap-or-talk, parent-controlled frequency,
+   calm/sensory controls, on-device family photos.
+   ============================================================ */
+const LETTER_EMOJI={A:'🍎',B:'⚽',C:'🐱',D:'🐶',E:'🐘',F:'🐟',G:'🐐',H:'🎩',I:'🧊',J:'🫙',
+  K:'🪁',L:'🦁',M:'🐵',N:'🪺',O:'🍊',P:'🦜',Q:'👑',R:'🐰',S:'☀️',T:'🐯',U:'☂️',V:'🚐',
+  W:'⌚',X:'🎼',Y:'🐃',Z:'🦓'};
+const SHAPE_EMOJI={circle:'⚪',square:'🟦',triangle:'🔺',star:'⭐',heart:'❤️'};
+const PRAISE=['Yes! You did it! 🌟','Wonderful! 💛','Hooray! Great talking!','Amazing job! 🎉',
+  'Yay! I heard you! ✨','Brilliant! High five! ✋'];
+const rand=a=>a[(Math.random()*a.length)|0];
+function sample(arr,n,must){ const pool=arr.filter(x=>x!==must); const out=[must];
+  while(out.length<n && pool.length){ out.splice(1+((Math.random()*out.length)|0),0,pool.splice((Math.random()*pool.length)|0,1)[0]); }
+  return out.sort(()=>Math.random()-0.5); }
+
+/* ---------- apply calm / reduce-motion to <body> ---------- */
+function applyBodyModes(){
+  document.body.classList.toggle('calm', settings.calm);
+  document.body.classList.toggle('reduce', settings.reduce);
+}
+applyBodyModes();
+
+/* ============ Grown-up settings panel ============ */
+function buildVoicePicker(){
+  const sel=$('setVoice'); if(!sel) return; sel.innerHTML='';
+  voiceList.forEach(v=>{ const o=document.createElement('option'); o.value=v.name;
+    o.textContent=v.name.replace(/microsoft|google|online|\(.*?\)/ig,'').trim()+' · '+v.lang;
+    if(v===voice) o.selected=true; sel.appendChild(o); });
+}
+function openSettings(){
+  buildVoicePicker();
+  $('setRate').value=settings.rate; $('setPitch').value=settings.pitch; $('setVol').value=settings.volume;
+  $('setMicAssist').checked=settings.micAssist; $('setCalm').checked=settings.calm;
+  $('setReduce').checked=settings.reduce; $('setMute').checked=settings.mute;
+  document.querySelectorAll('#setFreq button').forEach(b=>b.classList.toggle('on', b.dataset.f===settings.freq));
+  $('setLlm').checked=settings.llmEnabled; $('setLlmUrl').value=settings.llmUrl;
+  $('setLlmModel').value=settings.llmModel; $('setLlmKey').value=settings.llmKey;
+  $('llmStatus').textContent='';
+  $('setVlm').checked=settings.vlmEnabled; $('setVlmKey').value=settings.vlmKey;
+  $('setVlmModel').value=settings.vlmModel; $('setVlmDraw').checked=settings.vlmSeeDrawings;
+  $('vlmStatus').textContent='';
+  renderFaces();
+  $('settingsOverlay').classList.add('show');
+}
+$('btnGear').onclick=openSettings;
+$('btnCloseSettings').onclick=()=>$('settingsOverlay').classList.remove('show');
+$('setVoice').onchange=e=>{ settings.voiceName=e.target.value; voice=voiceList.find(v=>v.name===e.target.value)||voice; saveSettings(); };
+$('setRate').oninput=e=>{ settings.rate=+e.target.value; saveSettings(); };
+$('setPitch').oninput=e=>{ settings.pitch=+e.target.value; saveSettings(); };
+$('setVol').oninput=e=>{ settings.volume=+e.target.value; saveSettings(); };
+$('btnTryVoice').onclick=()=>speak("Hello! I'm Pip, your classroom friend. Let's learn together!");
+$('setMicAssist').onchange=e=>{ settings.micAssist=e.target.checked; saveSettings(); };
+$('setCalm').onchange=e=>{ settings.calm=e.target.checked; applyBodyModes(); saveSettings(); };
+$('setReduce').onchange=e=>{ settings.reduce=e.target.checked; applyBodyModes(); saveSettings(); };
+$('setMute').onchange=e=>{ settings.mute=e.target.checked; saveSettings(); };
+$('setLlm').onchange=e=>{ settings.llmEnabled=e.target.checked; saveSettings(); };
+$('setLlmUrl').onchange=e=>{ settings.llmUrl=e.target.value.trim(); saveSettings(); };
+$('setLlmModel').onchange=e=>{ settings.llmModel=e.target.value.trim(); saveSettings(); };
+$('setLlmKey').onchange=e=>{ settings.llmKey=e.target.value.trim(); saveSettings(); };
+
+/* ---- Smarter teaching: Claude Fable 5 (cloud) — parent-gated + consent ---- */
+function vlmConsentText(seeDraw){
+  return "Turn on the smarter CLOUD helper?\n\n"+
+    "STAYS on this device (never sent):\n"+
+    "  • Your family photos and the helper's face\n"+
+    "  • Your settings and voice\n\n"+
+    "SENT over the internet to Anthropic (Claude Fable 5):\n"+
+    "  • The words your child types or says\n"+
+    (seeDraw?"  • A picture of what your child DRAWS (never a face)\n":"")+
+    "\nYour API key is stored in THIS browser only. The reply still passes\n"+
+    "through Pip's child-safe filter. You can turn this off any time.\n\n"+
+    "I'm the grown-up and I agree.";
+}
+function ensureVlmConsent(seeDraw){
+  if(settings.vlmConsent) return true;
+  if(window.confirm(vlmConsentText(seeDraw))){ settings.vlmConsent=true; saveSettings(); return true; }
+  return false;
+}
+$('setVlm').onchange=e=>{
+  if(e.target.checked && !ensureVlmConsent(settings.vlmSeeDrawings)){ e.target.checked=false; return; }
+  settings.vlmEnabled=e.target.checked; saveSettings(); };
+$('setVlmKey').onchange=e=>{ settings.vlmKey=e.target.value.trim(); saveSettings(); };
+$('setVlmModel').onchange=e=>{ settings.vlmModel=e.target.value.trim(); saveSettings(); };
+$('setVlmDraw').onchange=e=>{
+  if(e.target.checked && !ensureVlmConsent(true)){ e.target.checked=false; return; }
+  settings.vlmSeeDrawings=e.target.checked; saveSettings(); };
+$('btnTestVlm').onclick=async()=>{
+  settings.vlmKey=$('setVlmKey').value.trim(); settings.vlmModel=$('setVlmModel').value.trim(); saveSettings();
+  $('vlmStatus').textContent='⏳ Asking the cloud helper to say hi…';
+  try{ const t=await vlmReply([{role:'user',content:'Say hi in three words.'}], null);
+    $('vlmStatus').textContent='✅ Connected! Pip said: “'+t+'”'; }
+  catch(err){ $('vlmStatus').textContent='❌ '+((err&&err.message)||err); }
+};
+$('btnTestLlm').onclick=async()=>{
+  settings.llmUrl=$('setLlmUrl').value.trim(); settings.llmModel=$('setLlmModel').value.trim();
+  settings.llmKey=$('setLlmKey').value.trim(); saveSettings();
+  $('llmStatus').textContent='⏳ Testing… (first call can take up to a minute)';
+  try{ const r=await llmFetch([{role:'user',content:'Say hi in three words.'}], false);
+    if(!r.ok){ $('llmStatus').textContent='❌ '+llmErrorText(new Error('HTTP '+r.status)); return; }
+    const j=await r.json(); const t=j.choices[0].message.content.trim();
+    $('llmStatus').textContent='✅ Connected! Pip said: “'+t+'”';
+  }catch(err){ $('llmStatus').textContent='❌ '+llmErrorText(err); }
+};
+document.querySelectorAll('#setFreq button').forEach(b=>b.onclick=()=>{
+  settings.freq=b.dataset.f; saveSettings();
+  document.querySelectorAll('#setFreq button').forEach(x=>x.classList.toggle('on',x===b));
+  if(talkMode) scheduleNextPrompt();
+});
+
+/* ============ Family faces (stored on-device only) ============ */
+$('btnAddFace').onclick=()=>$('faceFile').click();
+$('faceFile').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{ shrinkImage(rd.result, 320, data=>{
+    const name=(prompt('Who is this? (e.g. Mama, Dada, Sister)')||'').trim();
+    if(name===null) return;
+    settings.faces.push({name:name||'Friend', data}); saveSettings(); renderFaces();
+  }); };
+  rd.readAsDataURL(f); e.target.value='';
+};
+function shrinkImage(src, max, cb){
+  const img=new Image();
+  img.onload=()=>{ const s=Math.min(1, max/Math.max(img.width,img.height));
+    const c=document.createElement('canvas'); c.width=img.width*s; c.height=img.height*s;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height); cb(c.toDataURL('image/jpeg',0.85)); };
+  img.onerror=()=>cb(src); img.src=src;
+}
+function renderFaces(){
+  const list=$('facesList'); list.innerHTML='';
+  if(!settings.faces.length){ list.innerHTML='<span style="color:#9a8a66;font-family:Fredoka;font-size:13px">No faces yet — add Mama, Dada, a pet… Pip will say hello to them in talks &amp; stories!</span>'; return; }
+  settings.faces.forEach((f,i)=>{
+    const c=document.createElement('div'); c.className='face-chip';
+    c.innerHTML=`<button class="del" title="Remove">×</button><img src="${f.data}" alt=""><span class="nm"></span>`;
+    c.querySelector('.nm').textContent=f.name;
+    c.querySelector('.del').onclick=()=>{ settings.faces.splice(i,1); saveSettings(); renderFaces(); };
+    list.appendChild(c);
+  });
+}
+
+/* ============ Listen-for-any-attempt (errorless) ============ */
+let promptRecog=null;
+function startAttemptListen(onAttempt){
+  if(!settings.micAssist) return;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return;
+  try{ if(micOn && recog) recog.stop(); }catch(e){}     // pause command recog
+  $('listening').classList.add('on');
+  try{
+    promptRecog=new SR(); promptRecog.lang='en-US'; promptRecog.continuous=false; promptRecog.interimResults=true;
+    let fired=false; const fire=()=>{ if(fired) return; fired=true; stopAttemptListen(); onAttempt(); };
+    promptRecog.onspeechstart=fire; promptRecog.onresult=fire;
+    promptRecog.onerror=()=>{}; promptRecog.onend=()=>{ $('listening').classList.remove('on'); };
+    promptRecog.start();
+  }catch(e){}
+}
+function stopAttemptListen(){
+  $('listening').classList.remove('on');
+  if(promptRecog){ try{promptRecog.stop();}catch(e){} promptRecog=null; }
+  if(micOn && recog){ try{ recog.start(); }catch(e){} }   // resume command recog
+}
+
+/* ============ Talk-prompt engine (gentle, no-fail) ============ */
+let talkMode=false, promptOpen=false, promptTimer=null, scheduleTimer=null, waitTimer=null, resolved=false;
+$('talkOverlay').style.zIndex='70';   // talk floats above stories
+
+function buildPrompt(){
+  const types=['letter','number','color','shape'];
+  if(settings.faces.length) types.push('face','face');   // weight faces when present (high motivation)
+  const type=rand(types);
+  if(type==='letter'){ const L=rand([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']);
+    return { say:L, q:`Look! ${L} is for ${FACTS[L]} ${LETTER_EMOJI[L]}. Can you say… ${L}?`,
+      visual:`<div class="pv-glyph" style="color:${color}">${L}</div>`,
+      choices: sample([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],3,L).map(c=>({label:c,html:c,correct:c===L,say:c})) }; }
+  if(type==='number'){ const N=1+((Math.random()*9)|0);
+    return { say:String(N), q:`How many? Count with me… Can you say ${N}?`,
+      visual:`<div class="pv-dots">${'<div class=pv-dot></div>'.repeat(N)}</div>`,
+      choices: sample([1,2,3,4,5,6,7,8,9],3,N).map(n=>({label:String(n),html:String(n),correct:n===N,say:String(n)})) }; }
+  if(type==='color'){ const names=Object.keys(COLOR_HEX); const nm=rand(names); const hex=COLOR_HEX[nm];
+    return { say:nm, q:`What colour is this? Can you say… ${nm}?`,
+      visual:`<div class="pv-swatch" style="background:${hex}"></div>`,
+      choices: sample(names,3,nm).map(n=>({label:n,html:`<span style="width:46px;height:46px;border-radius:12px;background:${COLOR_HEX[n]};display:block"></span>`,correct:n===nm,say:n})) }; }
+  if(type==='shape'){ const keys=Object.keys(SHAPE_EMOJI); const k=rand(keys);
+    return { say:k, q:`What shape is this? Can you say… ${k}?`,
+      visual:`<div class="pv-shape">${SHAPE_EMOJI[k]}</div>`,
+      choices: sample(keys,3,k).map(s=>({label:s,html:SHAPE_EMOJI[s],correct:s===k,say:s})) }; }
+  // face
+  const idx=(Math.random()*settings.faces.length)|0; const f=settings.faces[idx];
+  return { say:f.name, q:`Who is this? Can you say… ${f.name}?`,
+    visual:`<div class="pv-face"><img src="${f.data}" alt=""></div>`,
+    choices: sample(settings.faces,Math.min(3,settings.faces.length),f).map(p=>({label:p.name,html:`<img src="${p.data}" alt="">`,correct:p===f,say:p.name})) };
+}
+
+let promptFromStory=false;
+function openPrompt(p, fromStory){
+  if(promptOpen) return; promptOpen=true; resolved=false; promptFromStory=!!fromStory;
+  clearTimeout(scheduleTimer);
+  $('promptQ').textContent=p.q;
+  $('promptVisual').innerHTML=p.visual;
+  $('btnAnotherPrompt').style.display='none';
+  const cbox=$('choices'); cbox.innerHTML='';
+  p.choices.forEach(ch=>{ const b=document.createElement('button'); b.className='choice'; b.innerHTML=ch.html;
+    b.onclick=()=>onChoice(ch,b,p); cbox.appendChild(b); });
+  $('talkOverlay').classList.add('show');
+  speak(p.q);
+  startAttemptListen(()=>resolvePrompt(p,'voice'));
+  // generous wait, then gently model the answer (still a win — errorless)
+  waitTimer=setTimeout(()=>{ if(!resolved) modelAnswer(p); }, 8000);
+}
+function onChoice(ch,btn,p){
+  if(resolved) return;
+  if(ch.correct){ resolvePrompt(p,'tap',btn); }
+  else { // no-fail: gently show the right one, then celebrate the try
+    btn.classList.add('dim');
+    speak(`Good try! Look — this one is ${p.say}.`);
+    const right=[...$('choices').children][[...$('choices').children].findIndex((_,i)=>p.choices[i].correct)];
+    setTimeout(()=>resolvePrompt(p,'tap',right), 900);
+  }
+}
+function modelAnswer(p){
+  if(resolved) return;
+  speak(`It's okay! This is ${p.say}. Can you say it with me? ${p.say}!`);
+  const kids=[...$('choices').children]; const ri=p.choices.findIndex(c=>c.correct);
+  resolvePrompt(p,'model', kids[ri]);
+}
+function resolvePrompt(p, how, btn){
+  if(resolved) return; resolved=true;
+  clearTimeout(waitTimer); stopAttemptListen();
+  const ri=p.choices.findIndex(c=>c.correct);
+  const right=btn || [...$('choices').children][ri];
+  if(right){ right.classList.add('correct'); [...$('choices').children].forEach(c=>{ if(c!==right) c.classList.add('dim'); }); }
+  if(how==='voice') speak(`${rand(PRAISE)} ${p.say}!`);
+  else if(how!=='model') speak(rand(PRAISE));
+  addStar(); celebrate();
+  // during a story, returning to the story is the only next step (no random pop)
+  $('btnAnotherPrompt').style.display = promptFromStory ? 'none' : '';
+  if(promptFromStory) $('btnSkipPrompt').textContent='Back to story ▶';
+  else $('btnSkipPrompt').textContent='Maybe later';
+}
+function addStar(){ const t=$('rewardTray'); const s=document.createElement('span'); s.className='star'; s.textContent='⭐';
+  t.appendChild(s); while(t.children.length>10) t.removeChild(t.firstChild); }
+function closePrompt(){
+  promptOpen=false; clearTimeout(waitTimer); stopAttemptListen();
+  $('talkOverlay').classList.remove('show');
+  if(talkMode) scheduleNextPrompt();
+}
+$('btnSkipPrompt').onclick=closePrompt;
+$('btnAnotherPrompt').onclick=()=>{ promptOpen=false; openPrompt(buildPrompt()); };
+
+/* scheduler — predictable, pausable, parent-set frequency */
+const FREQ_MS={gentle:[70000,105000], medium:[38000,58000], lots:[16000,28000]};
+function scheduleNextPrompt(){
+  clearTimeout(scheduleTimer);
+  if(!talkMode || settings.freq==='off') return;
+  const [lo,hi]=FREQ_MS[settings.freq]||FREQ_MS.gentle;
+  scheduleTimer=setTimeout(tryShowPrompt, lo+Math.random()*(hi-lo));
+}
+function tryShowPrompt(){
+  if(!talkMode){ return; }
+  if(busy || promptOpen || storyOpen){ scheduleTimer=setTimeout(tryShowPrompt, 6000); return; }   // never interrupt
+  openPrompt(buildPrompt());
+}
+$('btnTalk').onclick=()=>{
+  talkMode=!talkMode; $('btnTalk').classList.toggle('on',talkMode);
+  if(talkMode){ speak("Let's talk together! I'll ask you some fun things. 💬"); openPrompt(buildPrompt()); }
+  else { closePrompt(); clearTimeout(scheduleTimer); speak("Okay! Talk time is resting. 😊"); }
+};
+
+/* ============ Story Time (animated scenes + gentle talk) ============ */
+const STORIES=[
+  { id:'park', title:'A Day at the Park', emoji:'🌳', color:'#3ec46d',
+    pages:[
+      {text:'One sunny morning, {hero} went to the park. ☀️', sky:'#bfe8ff', actors:[{e:'🧒',fam:true,x:12,y:8}], prop:{e:'🌳',x:78,y:30}},
+      {text:'{hero} saw a big red ball! Can you say RED?', sky:'#bfe8ff', actors:[{e:'🧒',fam:true,x:30,y:8}], prop:{e:'🔴',x:64,y:10}, talk:{say:'red',q:'What colour is the ball? Can you say RED?',visual:`<div class="pv-swatch" style="background:#ff5a5a"></div>`,opts:['red','blue','green']}},
+      {text:'{hero} kicked the ball. Wheee! ⚽', sky:'#aee3ff', actors:[{e:'🧒',fam:true,x:50,y:8}], prop:{e:'⚽',x:80,y:8}},
+      {text:'A friendly dog came to play. Woof woof! 🐶', sky:'#aee3ff', actors:[{e:'🧒',fam:true,x:30,y:8},{e:'🐶',x:60,y:8}]},
+      {text:'What a happy day! Time to wave bye-bye. 👋', sky:'#ffd9a8', actors:[{e:'🧒',fam:true,x:46,y:8}], prop:{e:'🌅',x:80,y:34}},
+    ]},
+  { id:'count', title:'Counting Stars', emoji:'⭐', color:'#a06bff',
+    pages:[
+      {text:'When night came, {hero} looked up at the sky. 🌙', sky:'#2a2f6b', actors:[{e:'🧒',fam:true,x:42,y:8}], prop:{e:'🌙',x:78,y:34}},
+      {text:'One little star said hello. Can you say ONE?', sky:'#1f2456', actors:[{e:'🧒',fam:true,x:20,y:8}], prop:{e:'⭐',x:70,y:36}, talk:{say:'one',q:'How many stars? Can you say ONE?',visual:`<div class="pv-dots"><div class="pv-dot"></div></div>`,opts:['1','2','3']}},
+      {text:'Then two more twinkled. One, two, three! ✨', sky:'#1f2456', actors:[{e:'🧒',fam:true,x:30,y:8}], prop:{e:'✨',x:66,y:30}, talk:{say:'three',q:'Now how many? Can you say THREE?',visual:`<div class="pv-dots"><div class="pv-dot"></div><div class="pv-dot"></div><div class="pv-dot"></div></div>`,opts:['3','2','5']}},
+      {text:'{hero} made a happy wish. 💫', sky:'#161a40', actors:[{e:'🧒',fam:true,x:46,y:8}], prop:{e:'💫',x:74,y:32}},
+      {text:'Goodnight, little stars. Goodnight! 😴', sky:'#0f1230', actors:[{e:'🧒',fam:true,x:46,y:8}]},
+    ]},
+  { id:'farm', title:'The Happy Farm', emoji:'🐄', color:'#ff9f43',
+    pages:[
+      {text:'{hero} visited a farm. So many animals! 🚜', sky:'#cdeeff', actors:[{e:'🧒',fam:true,x:14,y:8}], prop:{e:'🚜',x:74,y:8}},
+      {text:'The cow says MOO. Can you say MOO?', sky:'#cdeeff', actors:[{e:'🧒',fam:true,x:24,y:8},{e:'🐄',x:62,y:8}], talk:{say:'moo',q:'What does the cow say? Can you say MOO?',visual:`<div class="pv-shape">🐄</div>`,opts:['moo','baa','oink']}},
+      {text:'The sheep says BAA. 🐑', sky:'#cdeeff', actors:[{e:'🧒',fam:true,x:30,y:8},{e:'🐑',x:64,y:8}]},
+      {text:'The duck says QUACK! 🦆', sky:'#bfe8ff', actors:[{e:'🧒',fam:true,x:30,y:8},{e:'🦆',x:64,y:8}]},
+      {text:'{hero} hugged all the animals. The end! 💛', sky:'#ffe6bf', actors:[{e:'🧒',fam:true,x:46,y:8}]},
+    ]},
+];
+let storyOpen=false, curStory=null, curPage=0;
+function heroName(){ return settings.faces.length?settings.faces[0].name:'a little friend'; }
+function heroImg(){ return settings.faces.length?settings.faces[0].data:null; }
+
+function buildStoryGrid(){
+  const g=$('storyGrid'); g.innerHTML='';
+  STORIES.forEach(s=>{ const b=document.createElement('button'); b.className='story-card';
+    b.style.background=`linear-gradient(150deg,${s.color},${s.color}cc)`;
+    b.innerHTML=`<span class="em">${s.emoji}</span>${s.title}`;
+    b.onclick=()=>playStory(s); g.appendChild(b); });
+}
+$('btnStory').onclick=()=>{ buildStoryGrid(); $('storyPick').style.display='block'; $('storyPlay').style.display='none';
+  $('storyOverlay').classList.add('show'); speak('Story time! Which story shall we read?'); };
+$('btnCloseStoryPick').onclick=()=>$('storyOverlay').classList.remove('show');
+$('btnStoryExit').onclick=()=>endStory();
+
+function playStory(s){
+  curStory=s; curPage=0; storyOpen=true;
+  $('storyPick').style.display='none'; $('storyPlay').style.display='block';
+  renderPage();
+}
+async function renderPage(){
+  const s=curStory, pg=s.pages[curPage];
+  $('sky').style.background=`linear-gradient(180deg,${pg.sky},#ffffff)`;
+  const scene=$('scene');
+  [...scene.querySelectorAll('.actor,.prop')].forEach(e=>e.remove());
+  (pg.actors||[]).forEach(a=>{ const el=document.createElement('div'); el.className='actor';
+    if(a.fam && heroImg()) el.innerHTML=`<img src="${heroImg()}" alt="">`; else el.textContent=a.e;
+    el.style.left=a.x+'%'; el.style.bottom=(a.y+26)+'%'; scene.appendChild(el);
+    requestAnimationFrame(()=>{ el.style.left=(a.x+ (settings.reduce?0:6))+'%'; });   // little drift in
+  });
+  if(pg.prop){ const pr=document.createElement('div'); pr.className='prop'; pr.textContent=pg.prop.e;
+    pr.style.left=pg.prop.x+'%'; pr.style.bottom=(pg.prop.y+26)+'%'; scene.appendChild(pr); }
+  const text=pg.text.replace(/\{hero\}/g, heroName());
+  $('storyText').textContent=text;
+  $('btnStoryNext').textContent = (curPage>=s.pages.length-1)?'The End ✨':'Next ▶';
+  await speakAsync(text);
+  // gentle comprehension talk on this page (errorless, no-fail)
+  if(pg.talk){ const t=pg.talk;
+    const opts=t.opts.map(o=>({label:o,html:o,correct:o===t.say,say:t.say}));
+    // reuse the no-fail prompt overlay on top of the story
+    openPrompt({ say:t.say, q:t.q, visual:t.visual, choices:opts }, true);
+  }
+}
+$('btnStoryNext').onclick=()=>{
+  if(!curStory) return;
+  if(curPage>=curStory.pages.length-1){ celebrate(); endStory(); return; }
+  curPage++; renderPage();
+};
+function endStory(){
+  storyOpen=false; curStory=null;
+  $('storyOverlay').classList.remove('show');
+  speak('What a lovely story! 💛');
+}
+
+/* ============================================================
+   ASK PIP — local LLM chat with streaming (sentence-by-sentence TTS)
+   Mirrors the PyQt6 build. OFF by default; parent-enabled in Settings.
+   Safety is layered: a short directive child-safe system prompt PLUS an
+   output denylist guard that runs on each sentence before Pip speaks it.
+   Only text is sent — never photos.
+   ============================================================ */
+const CHAT_SYSTEM =
+  "You are Pip, a friendly baby chick and a gentle teacher for a young child "+
+  "about 4 to 6 years old. Some children are autistic, so use simple, literal "+
+  "words (no idioms, sarcasm or word-jokes), share ONE idea at a time, and keep "+
+  "a calm, warm, encouraging tone. Always answer in 1 or 2 very short sentences. "+
+  "Ask at most ONE little question to invite the child to talk. If a question is "+
+  "scary, sad, grown-up, or unsafe, gently say it's a good thing to ask a grown-up "+
+  "and offer something happy instead. Never describe anything violent, frightening, "+
+  "romantic, or grown-up. Be kind, patient and fun.";
+/* WHOLE-WORD denylist (so 'warm'/'diet' aren't false positives) — keep in sync
+   with pip_classroom/llm_worker.py */
+const CHAT_DENY=/\b(kill|kills|killing|killed|gun|guns|knife|knives|weapon|weapons|shoot|shot|stab|bomb|blood|gore|die|dead|death|kys|suicide|sex|sexy|naked|nude|porn|drug|drugs|rape|hate\s+you|stupid|idiot|dumb|nightmare|war|violence|violent)\b/i;
+const CHAT_SAFE="That's a big question! Let's ask a grown-up about that one. Want to talk about animals or colours instead?";
+
+function llmFetch(messages, stream, signal){
+  const body={ model:settings.llmModel,
+    messages:[{role:'system',content:CHAT_SYSTEM}].concat(messages),
+    stream:!!stream, temperature:0.6, max_tokens:160 };
+  const headers={'Content-Type':'application/json'};
+  if(settings.llmKey) headers['Authorization']='Bearer '+settings.llmKey;
+  return fetch(settings.llmUrl, {method:'POST', headers, body:JSON.stringify(body), signal});
+}
+function llmErrorText(err){
+  const m=(err&&err.message)||String(err);
+  if(/failed to fetch|networkerror|load failed/i.test(m))
+    return "Can't reach the AI — is your local server (Ollama) running at "+settings.llmUrl+"?";
+  if(/404/.test(m)) return "Model '"+settings.llmModel+"' not found — try: ollama pull "+settings.llmModel;
+  return m;
+}
+
+/* ---- Smarter teaching: Claude Fable 5 (cloud VLM) ---- */
+function chatBrainOn(){ return settings.vlmEnabled || settings.llmEnabled; }
+function vlmActive(){ return settings.vlmEnabled; }
+function canShowDrawing(){ return vlmActive() && settings.vlmSeeDrawings && settings.vlmConsent; }
+function boardPngB64(){
+  try{ const c=document.getElementById('board'); if(!c) return null;
+    const url=c.toDataURL('image/png'); const i=url.indexOf(','); return i>=0?url.slice(i+1):null;
+  }catch(e){ return null; }
+}
+/* Non-streaming Anthropic call (replies are 1–2 short sentences). Only words and,
+   when allowed, the whiteboard DRAWING are sent — never a family photo. */
+async function vlmReply(messages, imgB64, signal){
+  if(!settings.vlmKey) throw new Error('Add your Anthropic API key in Settings.');
+  const msgs=messages.map(m=>({role:m.role, content:m.content}));
+  if(imgB64 && msgs.length && msgs[msgs.length-1].role==='user'){
+    const t=msgs[msgs.length-1].content;
+    msgs[msgs.length-1].content=[
+      {type:'image', source:{type:'base64', media_type:'image/png', data:imgB64}},
+      {type:'text', text:'This is the picture the child just drew on the whiteboard. '+(t||'What is it?')}];
+  }
+  const resp=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST', signal,
+    headers:{'content-type':'application/json','x-api-key':settings.vlmKey,
+      'anthropic-version':'2023-06-01','anthropic-beta':'server-side-fallback-2026-06-01',
+      'anthropic-dangerous-direct-browser-access':'true'},
+    /* LOW effort + real max_tokens headroom: Fable 5 thinks before answering and
+       thinking counts against max_tokens, so a small cap returns empty text. */
+    body:JSON.stringify({model:settings.vlmModel||'claude-fable-5', max_tokens:1024,
+      output_config:{effort:'low'}, system:CHAT_SYSTEM, messages:msgs,
+      fallbacks:[{model:'claude-opus-4-8'}]})});
+  if(!resp.ok){ let d=''; try{ d=(await resp.json()).error.message; }catch(e){}
+    throw new Error('HTTP '+resp.status+(d?' — '+d:'')); }
+  const j=await resp.json();
+  if(j.stop_reason==='refusal') return CHAT_SAFE;
+  let text=''; (j.content||[]).forEach(b=>{ if(b.type==='text') text+=b.text; });
+  return text.trim()||CHAT_SAFE;
+}
+async function vlmTurn(){
+  setChatBusy(true);
+  const bubble=addChatMsg('pip',''); chatAbort=new AbortController();
+  let img=null;
+  if(canShowDrawing()){ img=boardPngB64(); if(img) addChatMsg('you','🎨 (showing my drawing)'); }
+  try{
+    let full=await vlmReply(chatMessages, img, chatAbort.signal);
+    if(CHAT_DENY.test(full)) full=CHAT_SAFE;
+    clearInterval(thinkTimer); $('chatStatus').textContent='';
+    bubble.textContent=full; $('chatLog').scrollTop=$('chatLog').scrollHeight;
+    speakChat(full);
+    chatMessages.push({role:'assistant', content:full}); chatMessages=chatMessages.slice(-8);
+  }catch(err){ if(err.name!=='AbortError'){ setChatBusy(false);
+    const kid="I can't reach my cloud brain right now. Let's try again soon!";
+    bubble.textContent=kid; $('chatStatus').textContent='⚠ '+((err&&err.message)||err);
+    speak(kid); chatAbort=null; return; } }
+  setChatBusy(false); chatAbort=null;
+}
+
+let chatMessages=[], chatBusy=false, chatAbort=null, thinkTimer=null, thinkN=0;
+function openChat(){
+  $('chatLog').innerHTML=''; $('chatStatus').textContent=''; chatMessages=[];
+  const on=chatBrainOn();
+  $('chatText').disabled=!on; $('chatSend').disabled=!on; $('chatMic').disabled=!on;
+  if(!on){ addChatMsg('pip','Hi! Ask Pip is sleeping. A grown-up can turn it on in ⚙️ Settings.'); }
+  else { addChatMsg('pip',"Hi! I'm Pip. Ask me anything — talk to me or type! 💛");
+    speak("Hi! I'm Pip. Ask me anything! You can talk to me, or type."); }
+  $('chatOverlay').classList.add('show');
+}
+function closeChat(){ if(chatAbort){ try{chatAbort.abort();}catch(e){} } try{speechSynthesis.cancel();}catch(e){}
+  setChatBusy(false); $('chatOverlay').classList.remove('show'); }
+function addChatMsg(who, text){ const d=document.createElement('div');
+  d.className='chat-msg '+(who==='you'?'you':'pip'); d.textContent=text;
+  $('chatLog').appendChild(d); $('chatLog').scrollTop=$('chatLog').scrollHeight; return d; }
+function setChatBusy(b){ chatBusy=b;
+  $('chatSend').disabled=b||!chatBrainOn(); $('chatMic').disabled=b||!chatBrainOn();
+  if(b){ thinkN=0; $('chatStatus').textContent='Pip is thinking 🤔';
+    thinkTimer=setInterval(()=>{ thinkN=(thinkN+1)%4; $('chatStatus').textContent='Pip is thinking 🤔'+'.'.repeat(thinkN); },450); }
+  else { clearInterval(thinkTimer); thinkTimer=null;
+    if($('chatStatus').textContent.startsWith('Pip is thinking')) $('chatStatus').textContent=''; } }
+
+function sendChat(text){ text=(text||'').trim();
+  if(!text || chatBusy || !chatBrainOn()) return;
+  $('chatText').value=''; try{speechSynthesis.cancel();}catch(e){}
+  addChatMsg('you', text); chatMessages.push({role:'user',content:text});
+  chatMessages=chatMessages.slice(-8);
+  if(vlmActive()) vlmTurn(); else streamReply(); }
+
+async function streamReply(){
+  setChatBusy(true);
+  const bubble=addChatMsg('pip',''); chatAbort=new AbortController();
+  let full='', spoken=0, blocked=false, started=false;
+  const guardSpeak=(s)=>{ if(CHAT_DENY.test(s)){ try{speechSynthesis.cancel();}catch(e){} return false; } speakChat(s); return true; };
+  const emit=(forceAll)=>{ if(blocked) return;
+    if(full && !started){ started=true; clearInterval(thinkTimer); $('chatStatus').textContent=''; }
+    const rem=full.slice(spoken); const re=/.*?[.!?]+(?=\s|$)/gs; let m, consumed=0;
+    while((m=re.exec(rem))){ const s=m[0].trim(); consumed=re.lastIndex;
+      if(s && !guardSpeak(s)){ blocked=true; break; } }
+    if(!blocked){ spoken+=consumed; bubble.textContent=full;
+      $('chatLog').scrollTop=$('chatLog').scrollHeight; }
+    if(forceAll && !blocked){ const tail=full.slice(spoken).trim();
+      if(tail && !guardSpeak(tail)) blocked=true; }
+    if(blocked){ bubble.textContent=CHAT_SAFE; speakChat(CHAT_SAFE); try{chatAbort.abort();}catch(e){} } };
+  let resp;
+  try{ resp=await llmFetch(chatMessages, true, chatAbort.signal); }
+  catch(err){ return failChat(bubble, err); }
+  if(!resp.ok || !resp.body){ return failChat(bubble, new Error('HTTP '+resp.status)); }
+  const reader=resp.body.getReader(), dec=new TextDecoder(); let buf='';
+  try{
+    while(true){ const {value,done}=await reader.read(); if(done) break;
+      buf+=dec.decode(value,{stream:true}); let nl;
+      while((nl=buf.indexOf('\n'))>=0){ const line=buf.slice(0,nl).trim(); buf=buf.slice(nl+1);
+        if(!line.startsWith('data:')) continue; const data=line.slice(5).trim();
+        if(data==='[DONE]') continue;
+        try{ const j=JSON.parse(data); const d=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;
+          if(d){ full+=d; emit(false); } }catch(e){}
+        if(blocked) break; }
+      if(blocked) break; }
+  }catch(err){ if(!blocked && err.name!=='AbortError'){ return failChat(bubble, err); } }
+  emit(true);
+  chatMessages.push({role:'assistant', content: blocked?CHAT_SAFE:full.trim()});
+  chatMessages=chatMessages.slice(-8); setChatBusy(false); chatAbort=null;
+}
+function failChat(bubble, err){ setChatBusy(false);
+  const kid="I can't reach my thinking helper right now. Let's try again soon!";
+  bubble.textContent=kid; $('chatStatus').textContent='⚠ '+llmErrorText(err); speak(kid); chatAbort=null; }
+
+function listenOnceChat(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ $('chatStatus').textContent="Your browser can't hear — please type."; return; }
+  try{ if(micOn && recog) recog.stop(); }catch(e){}
+  $('chatStatus').textContent='🎧 Listening… speak to Pip!';
+  const r=new SR(); r.lang='en-US'; r.continuous=false; r.interimResults=false;
+  r.onresult=ev=>{ const t=(ev.results[0][0].transcript||'').trim(); $('chatStatus').textContent='';
+    if(t){ speak('I heard: '+t); sendChat(t); } else $('chatStatus').textContent="I didn't catch that — try again or type it!"; };
+  r.onerror=()=>{ $('chatStatus').textContent="I didn't catch that — try again, or type it! 😊"; };
+  r.onend=()=>{ if(micOn && recog){ try{recog.start();}catch(e){} } };
+  try{ r.start(); }catch(e){}
+}
+
+$('btnChat').onclick=openChat;
+$('btnCloseChat').onclick=closeChat;
+$('chatSend').onclick=()=>sendChat($('chatText').value);
+$('chatText').addEventListener('keydown',e=>{ if(e.key==='Enter') sendChat($('chatText').value); });
+$('chatMic').onclick=listenOnceChat;
+
+/* ---------- Greeting on first interaction ---------- */
+let greeted=false;
+function greet(){ if(greeted) return; greeted=true; speak("Hi! I'm Pip! Tell me a letter or number, and I'll draw it!"); }
+window.addEventListener('pointerdown', greet, {once:true});
+</script>
+</body>
+</html>

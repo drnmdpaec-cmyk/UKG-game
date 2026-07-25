@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+
+# Downloaded ML models (re-fetched on first use / per tools/*/README)
+pip_classroom/_models/
+
+# Isolated helper environments & third-party clones (see tools/*/README-SETUP.md)
+tools/wav2lip/venv/
+tools/wav2lip/Wav2Lip/
+tools/sadtalker/venv/
+tools/sadtalker/SadTalker/
+tools/sadtalker/bin/
+tools/wav2lip/bin/
+
+# Install/smoke logs
+tools/**/*.log
+
+# Local editor/agent settings
+.claude/settings.local.json
+.agents/

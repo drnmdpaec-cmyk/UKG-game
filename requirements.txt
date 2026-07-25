@@ -1,0 +1,31 @@
+# ---- Core (required) -------------------------------------------------------
+# The app launches and the whiteboard + buttons + read-aloud all work with
+# just this. QTextToSpeech ships inside PyQt6 on Windows (SAPI5).
+PyQt6>=6.5
+
+# ---- Optional: hand-gesture air-drawing & finger counting ------------------
+# Uses MediaPipe's Tasks API (HandLandmarker), which works on Python 3.9-3.13.
+# A ~7MB model is downloaded to pip_classroom/_models/ on first camera use.
+# If these fail to install, the camera feature is simply disabled.
+opencv-python>=4.8
+mediapipe>=0.10
+
+# ---- Optional: voice commands ("draw A", "draw a star") --------------------
+# PyAudio can be tricky on Windows; if it won't install, voice is just
+# disabled. (`pip install pipwin && pipwin install pyaudio` is a fallback.)
+SpeechRecognition>=3.10
+PyAudio>=0.2.13
+
+# ---- Optional fallback read-aloud (only used if QTextToSpeech is missing) ---
+# Also required by the realistic talking avatar (tools/wav2lip) to synth the wav.
+# pyttsx3>=2.90
+
+# ---- Optional: smarter teaching brain — Claude Fable 5 (cloud VLM) ----------
+# Enables ⚙️ Settings → "Smarter teaching (Claude Fable 5)". Off by default and
+# parent-gated; needs the parent's own Anthropic API key. Only typed/spoken words
+# and (if allowed) the child's whiteboard DRAWING are sent — never a family photo.
+# If not installed, the app simply falls back to the local Ollama brain.
+# Use a RECENT build (`pip install -U anthropic`): server-side refusal fallbacks
+# need the 'server-side-fallback-2026-06-01' beta. On an older SDK, vlm_worker
+# silently drops that param (TypeError-guarded) and still works.
+anthropic>=0.49

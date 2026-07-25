@@ -1,0 +1,189 @@
+{
+  "letters": {
+    "A": {
+      "word": "Apple",
+      "cartoon": "cartoon/A.svg",
+      "photo": "photo/A.jpg"
+    },
+    "B": {
+      "word": "Ball",
+      "cartoon": "cartoon/B.svg",
+      "photo": "photo/B.jpg"
+    },
+    "C": {
+      "word": "Cat",
+      "cartoon": "cartoon/C.svg",
+      "photo": "photo/C.jpg"
+    },
+    "D": {
+      "word": "Dog",
+      "cartoon": "cartoon/D.svg",
+      "photo": "photo/D.jpg"
+    },
+    "E": {
+      "word": "Elephant",
+      "cartoon": "cartoon/E.svg",
+      "photo": "photo/E.jpg"
+    },
+    "F": {
+      "word": "Fish",
+      "cartoon": "cartoon/F.svg",
+      "photo": "photo/F.jpg"
+    },
+    "G": {
+      "word": "Goat",
+      "cartoon": "cartoon/G.svg",
+      "photo": "photo/G.jpg"
+    },
+    "H": {
+      "word": "Hat",
+      "cartoon": "cartoon/H.svg",
+      "photo": "photo/H.jpg"
+    },
+    "I": {
+      "word": "Igloo",
+      "cartoon": "cartoon/I.svg",
+      "photo": "photo/I.jpg"
+    },
+    "J": {
+      "word": "Jug",
+      "cartoon": "cartoon/J.svg",
+      "photo": "photo/J.jpg"
+    },
+    "K": {
+      "word": "Kite",
+      "cartoon": "cartoon/K.svg",
+      "photo": "photo/K.jpg"
+    },
+    "L": {
+      "word": "Lion",
+      "cartoon": "cartoon/L.svg",
+      "photo": "photo/L.jpg"
+    },
+    "M": {
+      "word": "Monkey",
+      "cartoon": "cartoon/M.svg",
+      "photo": "photo/M.jpg"
+    },
+    "N": {
+      "word": "Nest",
+      "cartoon": "cartoon/N.svg",
+      "photo": "photo/N.jpg"
+    },
+    "O": {
+      "word": "Orange",
+      "cartoon": "cartoon/O.svg",
+      "photo": "photo/O.jpg"
+    },
+    "P": {
+      "word": "Parrot",
+      "cartoon": "cartoon/P.svg",
+      "photo": "photo/P.jpg"
+    },
+    "Q": {
+      "word": "Queen",
+      "cartoon": "cartoon/Q.svg",
+      "photo": "photo/Q.jpg"
+    },
+    "R": {
+      "word": "Rabbit",
+      "cartoon": "cartoon/R.svg",
+      "photo": "photo/R.jpg"
+    },
+    "S": {
+      "word": "Sun",
+      "cartoon": "cartoon/S.svg",
+      "photo": "photo/S.jpg"
+    },
+    "T": {
+      "word": "Tiger",
+      "cartoon": "cartoon/T.svg",
+      "photo": "photo/T.jpg"
+    },
+    "U": {
+      "word": "Umbrella",
+      "cartoon": "cartoon/U.svg",
+      "photo": "photo/U.jpg"
+    },
+    "V": {
+      "word": "Van",
+      "cartoon": "cartoon/V.svg",
+      "photo": "photo/V.jpg"
+    },
+    "W": {
+      "word": "Watch",
+      "cartoon": "cartoon/W.svg",
+      "photo": "photo/W.jpg"
+    },
+    "X": {
+      "word": "Xylophone",
+      "cartoon": "cartoon/X.svg",
+      "photo": "photo/X.jpg"
+    },
+    "Y": {
+      "word": "Yak",
+      "cartoon": "cartoon/Y.svg",
+      "photo": "photo/Y.jpg"
+    },
+    "Z": {
+      "word": "Zebra",
+      "cartoon": "cartoon/Z.svg",
+      "photo": "photo/Z.jpg"
+    }
+  },
+  "shapes": {
+    "circle": {
+      "word": "Circle",
+      "cartoon": "cartoon/circle.svg",
+      "photo": "photo/circle.jpg"
+    },
+    "square": {
+      "word": "Square",
+      "cartoon": "cartoon/square.svg",
+      "photo": "photo/square.jpg"
+    },
+    "triangle": {
+      "word": "Triangle",
+      "cartoon": "cartoon/triangle.svg",
+      "photo": "photo/triangle.png"
+    },
+    "star": {
+      "word": "Star",
+      "cartoon": "cartoon/star.svg",
+      "photo": "photo/star.png"
+    },
+    "heart": {
+      "word": "Heart",
+      "cartoon": "cartoon/heart.svg",
+      "photo": "photo/heart.jpg"
+    }
+  },
+  "count": {
+    "word": "Apple",
+    "cartoon": "cartoon/count.svg",
+    "photo": "photo/count.jpg"
+  },
+  "numberWords": [
+    "zero",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "thirteen",
+    "fourteen",
+    "fifteen",
+    "sixteen",
+    "seventeen",
+    "eighteen",
+    "nineteen",
+    "twenty"
+  ]
+}
